@@ -6,7 +6,15 @@
     enable = true;
     biosBoot = true;
   };
-  presets.users.hashedPasswordFile = null;
+  presets.swanctl-gfw.enableServer = true;
+
+  sops.defaultSopsFile = ./secrets.yaml;
+  sops.secrets = {
+    "pki/ca".mode = "0444";
+    "pki/ybk".mode = "0444";
+    "pki/de1-bundle" = { };
+    "pki/de1-pkcs8-key" = { };
+  };
 
   boot.kernel.sysctl = {
     "net.core.wmem_max" = 33554432;

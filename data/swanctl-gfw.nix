@@ -39,6 +39,18 @@
     clientIPv6 = "fdc0::32";
   }
   rec {
+    id = 4;
+    host = "de1";
+    key = "";
+    encap = true;
+    masquerade = true;
+    remote = dns.${host}.ipv6;
+    serverIPv4 = "10.5.0.9";
+    serverIPv6 = "fdc0::9";
+    clientIPv4 = "10.5.0.10";
+    clientIPv6 = "fdc0::a";
+  }
+  rec {
     id = 5;
     host = "g2";
     key = "";
