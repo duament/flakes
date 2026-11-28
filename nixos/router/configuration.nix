@@ -50,6 +50,18 @@ in
     }
   ];
 
+  systemd.network.networks."25-xfrm-de1".routingPolicyRules =
+    map
+      (ip: {
+        To = ip;
+        Table = "xfrm-de1";
+        Priority = 128;
+      })
+      [
+        self.data.dns.de1.ipv4
+        self.data.dns.de1.ipv6
+      ];
+
   systemd.network.networks."25-xfrm-de2".routingPolicyRules =
     map
       (ip: {
