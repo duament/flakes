@@ -10,41 +10,45 @@
 let
   inherit (lib)
     # keep-sorted start
-    concatMap
-    concatStringsSep
-    filter
-    listToAttrs
-    map
     mkEnableOption
     mkIf
-    mkMerge
     optional
-    optionalAttrs
     # keep-sorted end
     ;
 
   inherit (import ./common.nix { inherit config lib self; })
     # keep-sorted start
     ifId
+    ifKey
     ifName
-    ifsNft
-    peerKey
+    netdev
+    network
     pkcs8
     proposals
     proxyPort
-    serverPeers
+    serverPeer
+    table
     # keep-sorted end
     ;
 
   cfg = config.presets.swanctl-gfw;
 
-  masqueradeIfs = ifsNft (filter (peer: peer.masquerade) serverPeers);
+  peer = serverPeer;
+
+  id = toString (ifId peer);
+
+  mark = toString (table peer);
+
+  ts = [
+    "::/0"
+    "0.0.0.0/0"
+  ];
+
 in
 {
-
   options.presets.swanctl-gfw.enableServer = mkEnableOption "";
 
-  config = mkIf cfg.enableServer ({
+  config = mkIf cfg.enableServer {
     boot.kernel.sysctl = {
       "net.ipv4.ip_forward" = true;
       "net.ipv6.conf.all.forwarding" = true;
@@ -58,134 +62,83 @@ in
         500 # IPsec
         4500 # IPsec
       ];
-      interfaces = listToAttrs (
-        map (peer: {
-          name = ifName peer;
-          value.allowedTCPPorts = [ proxyPort ];
-        }) serverPeers
-      );
+      interfaces.${ifName peer}.allowedTCPPorts = [ proxyPort ];
       extraInputRules = ''
         ip protocol { ah, esp } accept
         ip6 nexthdr { ah, esp } accept
       '';
       extraForwardRules = ''
-        iifname { ${ifsNft serverPeers} } accept
+        iifname ${ifName peer} accept
       '';
     };
-    networking.nftables.checkRuleset = false;
-    networking.nftables.masquerade = optional (masqueradeIfs != "") "iifname { ${masqueradeIfs} }";
-    networking.nftables.mssClamping = true;
-    networking.nftables.tables.interface-mark = {
-      family = "inet";
-      content = concatStringsSep "\n" (
-        map (
-          peer:
-          let
-            mark = 1024 + (ifId peer.id);
-          in
-          ''
-            chain ${ifName peer}-mark {
-              type filter hook prerouting priority mangle;
-              iifname ${ifName peer} ct state new ct mark set ${toString mark}
-              ct direction reply ct mark ${toString mark} meta mark set ct mark
-            }
-            chain ${ifName peer}-mark-output {
-              type route hook output priority mangle;
-              ct direction reply ct mark ${toString mark} meta mark set ct mark
-            }
-          ''
-        ) serverPeers
-      );
+    networking.nftables = {
+      checkRuleset = false;
+      masquerade = optional peer.masquerade "iifname ${ifName peer}";
+      mssClamping = true;
+      tables.interface-mark = {
+        family = "inet";
+        content = ''
+          chain ${ifName peer}-mark {
+            type filter hook prerouting priority mangle;
+            iifname ${ifName peer} ct state new ct mark set ${mark}
+            ct direction reply ct mark ${mark} meta mark set ct mark
+          }
+          chain ${ifName peer}-mark-output {
+            type route hook output priority mangle;
+            ct direction reply ct mark ${mark} meta mark set ct mark
+          }
+        '';
+      };
     };
 
-    systemd.network = mkMerge (
-      map (
-        peer:
-        let
-          mark = 1024 + (ifId peer.id);
-          table = 1024 + (ifId peer.id);
-        in
-        {
-          config.routeTables.${ifName peer} = table;
-          netdevs."25-${ifName peer}" = {
-            netdevConfig = {
-              Name = ifName peer;
-              Kind = "xfrm";
+    systemd.network = {
+      config.routeTables.${ifName peer} = table peer;
+      netdevs.${ifKey peer} = netdev peer;
+      networks.${ifKey peer} =
+        network peer [
+          "${peer.serverIPv4}/30"
+          "${peer.serverIPv6}/126"
+        ]
+        // {
+          routingPolicyRules = [
+            {
+              FirewallMark = table peer;
+              Priority = 64;
+              Family = "both";
+              Table = ifName peer;
             }
-            // (optionalAttrs (peer ? mtu) { MTUBytes = peer.mtu; });
-            xfrmConfig = {
-              InterfaceId = ifId peer.id;
-              Independent = true;
-            };
-          };
-          networks."25-${ifName peer}" = {
-            name = ifName peer;
-            address = [
-              "${peer.serverIPv4}/30"
-              "${peer.serverIPv6}/126"
-            ];
-            routes = [
-              {
-                Source = "0.0.0.0/0";
-                Table = ifName peer;
-              }
-              {
-                Source = "::/0";
-                Table = ifName peer;
-              }
-            ];
-            routingPolicyRules = [
-              {
-                FirewallMark = mark;
-                Priority = 64;
-                Family = "both";
-                Table = ifName peer;
-              }
-            ];
-          };
-        }
-      ) serverPeers
-    );
+          ];
+        };
+    };
 
     services.strongswan-swanctl = {
       enable = true;
-      swanctl.connections = listToAttrs (
-        map (peer: {
-          name = peerKey peer;
-          value = {
-            inherit proposals;
-            local.${peerKey peer} = {
-              auth = "pubkey";
-              id = "${peer.host}.rvf6.com";
-              certs = [ config.sops.secrets."pki/${peer.host}-bundle".path ];
-            };
-            remote.router = {
-              auth = "pubkey";
-              id = "router.rvf6.com";
-              cacerts = [
-                config.sops.secrets."pki/ca".path
-                config.sops.secrets."pki/ybk".path
-              ];
-            };
-            children.${peerKey peer} = {
-              local_ts = [
-                "0.0.0.0/0"
-                "::/0"
-              ];
-              remote_ts = [
-                "0.0.0.0/0"
-                "::/0"
-              ];
-              esp_proposals = proposals;
-            };
-            encap = peer.encap;
-            mobike = false;
-            version = 2;
-            if_id_in = toString (ifId peer.id);
-            if_id_out = toString (ifId peer.id);
-          };
-        }) serverPeers
-      );
+      swanctl.connections.${peer.host} = {
+        inherit proposals;
+        local.${peer.host} = {
+          auth = "pubkey";
+          id = "${peer.host}.rvf6.com";
+          certs = [ config.sops.secrets."pki/${peer.host}-bundle".path ];
+        };
+        remote.router = {
+          auth = "pubkey";
+          id = "router.rvf6.com";
+          cacerts = [
+            config.sops.secrets."pki/ca".path
+            config.sops.secrets."pki/ybk".path
+          ];
+        };
+        children.${peer.host} = {
+          local_ts = ts;
+          remote_ts = ts;
+          esp_proposals = proposals;
+        };
+        encap = peer.encap;
+        mobike = false;
+        version = 2;
+        if_id_in = id;
+        if_id_out = id;
+      };
       strongswan.extraConfig = ''
         charon {
           install_routes = no
@@ -206,7 +159,7 @@ in
             tag = "local";
           }
         ];
-        inbounds = concatMap (peer: [
+        inbounds = [
           {
             type = "http";
             listen = peer.serverIPv4;
@@ -217,7 +170,7 @@ in
             listen = peer.serverIPv6;
             listen_port = proxyPort;
           }
-        ]) serverPeers;
+        ];
         outbounds = [
           {
             type = "direct";
@@ -238,6 +191,6 @@ in
         ];
       };
     };
-  });
+  };
 
 }

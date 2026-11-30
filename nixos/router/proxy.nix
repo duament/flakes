@@ -300,13 +300,12 @@ in
         peer:
         let
           inherit (import ../../modules/swanctl-gfw/common.nix { inherit config lib self; })
-            peerKey
             proxyPort
             ;
         in
         {
           type = "http";
-          tag = peerKey peer;
+          tag = peer.host;
           server = peer.serverIPv4;
           server_port = proxyPort;
         }

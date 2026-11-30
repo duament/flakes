@@ -14,18 +14,20 @@ let
     mkEnableOption
     mkIf
     mkMerge
-    optionalAttrs
     # keep-sorted end
     ;
 
   inherit (import ./common.nix { inherit config lib self; })
     # keep-sorted start
     ifId
+    ifKey
     ifName
     ifsNft
-    peerKey
+    netdev
+    network
     peers
     proposals
+    table
     # keep-sorted end
     ;
 
@@ -33,7 +35,6 @@ let
 
 in
 {
-
   options.presets.swanctl-gfw.enableClient = mkEnableOption "";
 
   config = mkIf cfg.enableClient (
@@ -50,76 +51,48 @@ in
       ++ (map (
         peer:
         let
-          interfaceId = ifId peer.id;
+          id = toString (ifId peer);
+
+          ts = [
+            "::/0"
+            "0.0.0.0/0"
+          ];
         in
         {
-
-          systemd.network.config.routeTables.${ifName peer} = 1024 + interfaceId;
-
-          systemd.network.netdevs."25-${ifName peer}" = {
-            netdevConfig = {
-              Name = ifName peer;
-              Kind = "xfrm";
-            }
-            // (optionalAttrs (peer ? mtu) { MTUBytes = peer.mtu; });
-            xfrmConfig = {
-              InterfaceId = interfaceId;
-              Independent = true;
-            };
-          };
-
-          systemd.network.networks."25-${ifName peer}" = {
-            name = ifName peer;
-            address = [
+          systemd.network = {
+            config.routeTables.${ifName peer} = table peer;
+            netdevs.${ifKey peer} = netdev peer;
+            networks.${ifKey peer} = network peer [
               "${peer.clientIPv4}/30"
               "${peer.clientIPv6}/126"
-            ];
-            routes = [
-              {
-                Source = "0.0.0.0/0";
-                Table = ifName peer;
-              }
-              {
-                Source = "::/0";
-                Table = ifName peer;
-              }
             ];
           };
 
           services.strongswan-swanctl = {
             enable = true;
-            swanctl = {
-              connections.${peerKey peer} = {
-                inherit proposals;
-                remote_addrs = [ peer.remote ];
-                local = config.presets.swanctl.local;
-                remote.${peerKey peer} = {
-                  auth = "pubkey";
-                  id = "${peer.host}.rvf6.com";
-                  cacerts = config.presets.swanctl.cacerts;
-                };
-                children.${peerKey peer} = {
-                  start_action = "trap|start";
-                  esp_proposals = proposals;
-                  set_mark_out = "65536";
-                  local_ts = [
-                    "::/0"
-                    "0.0.0.0/0"
-                  ];
-                  remote_ts = [
-                    "::/0"
-                    "0.0.0.0/0"
-                  ];
-                };
-                encap = peer.encap;
-                mobike = false;
-                version = 2;
-                if_id_in = toString interfaceId;
-                if_id_out = toString interfaceId;
+            swanctl.connections.${peer.host} = {
+              inherit proposals;
+              remote_addrs = [ peer.remote ];
+              local = config.presets.swanctl.local;
+              remote.${peer.host} = {
+                auth = "pubkey";
+                id = "${peer.host}.rvf6.com";
+                cacerts = config.presets.swanctl.cacerts;
               };
+              children.${peer.host} = {
+                start_action = "trap|start";
+                esp_proposals = proposals;
+                set_mark_out = "65536";
+                local_ts = ts;
+                remote_ts = ts;
+              };
+              encap = peer.encap;
+              mobike = false;
+              version = 2;
+              if_id_in = id;
+              if_id_out = id;
             };
           };
-
         }
       ) peers)
     )

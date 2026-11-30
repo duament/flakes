@@ -1,10 +1,8 @@
 { dns }:
-# key: suffix
 [
   rec {
     id = 1;
     host = "nl";
-    key = "";
     encap = true;
     masquerade = true;
     remote = dns.${host}.ipv6;
@@ -16,7 +14,6 @@
   rec {
     id = 2;
     host = "de2";
-    key = "";
     encap = true;
     masquerade = true;
     remote = dns.${host}.ipv4;
@@ -29,7 +26,6 @@
   rec {
     id = 3;
     host = "jp3";
-    key = "";
     encap = true;
     masquerade = false;
     remote = dns.${host}.ipv6;
@@ -41,7 +37,6 @@
   rec {
     id = 4;
     host = "de1";
-    key = "";
     encap = true;
     masquerade = true;
     remote = dns.${host}.ipv6;
@@ -53,7 +48,6 @@
   rec {
     id = 5;
     host = "g2";
-    key = "";
     encap = true;
     masquerade = true;
     remote = dns.${host}.ipv6;
