@@ -18,6 +18,13 @@ in
     '';
   };
 
+  networking.hosts = {
+    "10.5.1.1" = [ "jp.gre.internal" ];
+    "fdc1::1" = [ "jp.gre.internal" ];
+    "10.5.1.5" = [ "jp3.gre.internal" ];
+    "fdc1::5" = [ "jp3.gre.internal" ];
+  };
+
   systemd.network.config.routeTables = {
     gre-jp = 32;
     gre-jp3 = 33;

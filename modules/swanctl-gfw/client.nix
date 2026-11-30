@@ -59,6 +59,12 @@ in
           ];
         in
         {
+
+          networking.hosts = {
+            "${peer.serverIPv4}" = [ "${peer.host}.xfrm.internal" ];
+            "${peer.serverIPv6}" = [ "${peer.host}.xfrm.internal" ];
+          };
+
           systemd.network = {
             config.routeTables.${ifName peer} = table peer;
             netdevs.${ifKey peer} = netdev peer;
@@ -93,6 +99,7 @@ in
               if_id_out = id;
             };
           };
+
         }
       ) peers)
     )
