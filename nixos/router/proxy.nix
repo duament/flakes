@@ -259,6 +259,12 @@ in
           server_port = 1080;
         }
         {
+          type = "http";
+          tag = "gre-jp3";
+          server = "jp3.gre.internal";
+          server_port = 8000;
+        }
+        {
           type = "selector";
           tag = "download";
           outbounds = [
@@ -267,8 +273,9 @@ in
             "de2"
             "jp3"
             "g2"
+            "gre-jp3"
           ];
-          default = "de2";
+          default = "jp3";
           interrupt_exist_connections = false;
         }
         {
