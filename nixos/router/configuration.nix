@@ -128,6 +128,9 @@ in
     checkReversePath = "loose";
   };
   networking.nftables.mssClamping = true;
+  networking.nftables.masquerade = [
+    "meta nfproto ipv6 oifname xfrm-de2"
+  ];
 
   home-manager.users.rvfg = import ./home.nix;
 
