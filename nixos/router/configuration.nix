@@ -260,6 +260,16 @@ in
         "http://${config.services.victoriametrics.listenAddress}:/";
       "modem.rvf6.com".locations."/".proxyPass = "http://192.168.1.1";
     };
+    mtlsVerify.policies = {
+      "victorialogs.rvf6.com".allowedEmails = [
+        "*@rvf6.com"
+        "*@metrics.rvf6.com"
+      ];
+      "victoriametrics.rvf6.com".allowedEmails = [
+        "*@rvf6.com"
+        "*@metrics.rvf6.com"
+      ];
+    };
   };
   systemd.services.nginx.serviceConfig.SupplementaryGroups = [
     "victoriametrics"
