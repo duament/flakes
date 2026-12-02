@@ -252,11 +252,11 @@ in
             "/".proxyPass = "https://10.6.0.1";
           };
         };
-      "adg.rvf6.com".locations."/".proxyPass =
-        "http://${config.services.adguardhome.settings.http.address}";
       "radicale.rvf6.com".locations."/".proxyPass = "http://[::1]:5232";
     };
     selfSignedVirtualHosts = {
+      "adg.rvf6.com".locations."/".proxyPass =
+        "http://${config.services.adguardhome.settings.http.address}";
       "victorialogs.rvf6.com".locations."/".proxyPass =
         "http://${config.services.victorialogs.listenAddress}:/";
       "victoriametrics.rvf6.com".locations."/".proxyPass =
