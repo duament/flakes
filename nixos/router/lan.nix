@@ -175,6 +175,7 @@ in
               };
               dhcpServerConfig = {
                 DNS = "_server_address";
+                PoolSize = 192;
               };
               ipv6SendRAConfig = {
                 DNS = "_link_local";
