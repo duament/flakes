@@ -7,7 +7,7 @@ in
   options = {
     presets.preservation.enable = mkOption {
       type = types.bool;
-      default = true;
+      default = !config.boot.isContainer;
     };
   };
 

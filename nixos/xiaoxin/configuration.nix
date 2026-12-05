@@ -1,4 +1,9 @@
-{ config, ... }:
+{
+  config,
+  inputs,
+  self,
+  ...
+}:
 {
   presets.workstation.enable = true;
 
@@ -108,6 +113,26 @@
   #  address = "t430-rvfg.duckdns.org";
   #  pubkey = self.data.wg0.peers.router.pubkey;
   #};
+
+  containers.nix = {
+    autoStart = true;
+    privateNetwork = true;
+    privateUsers = "pick";
+    forwardPorts = [
+      {
+        containerPort = 22;
+        hostPort = 1022;
+        protocol = "tcp";
+      }
+    ];
+    extraFlags = [
+      "--bind=/home/rvfg/projects/flakes:/home/rvfg/projects/flakes:owneridmap"
+      "--bind=/home/rvfg/projects/nixpkgs:/home/rvfg/projects/nixpkgs:owneridmap"
+      "--network-veth"
+    ];
+    specialArgs = { inherit inputs self; };
+    config = import ./container.nix;
+  };
 
   home-manager.users.rvfg = import ./home.nix;
 }

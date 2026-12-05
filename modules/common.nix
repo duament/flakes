@@ -73,8 +73,8 @@ with lib;
     tmp.useTmpfs = mkDefault true;
   };
 
-  system.etc.overlay.enable = mkDefault true;
-  system.nixos-init.enable = mkDefault true;
+  system.etc.overlay.enable = mkIf (!config.boot.isContainer) (mkDefault true);
+  system.nixos-init.enable = mkIf (!config.boot.isContainer) (mkDefault true);
 
   networking = {
     useNetworkd = true;
