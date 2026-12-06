@@ -26,11 +26,6 @@
       "syncthing/key".owner = config.services.syncthing.user;
     };
 
-  presets.refind = {
-    signKey = config.sops.secrets."sbsign-key".path;
-    signCert = config.sops.secrets."sbsign-cert".path;
-  };
-
   networking = {
     hostName = "xiaoxin";
     wireless.enable = true;

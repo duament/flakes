@@ -40,44 +40,34 @@ in
     };
 
     boot = {
-      loader.grub.enable = false;
+      loader = {
+        grub.enable = false;
+        efi.canTouchEfiVariables = true;
+        limine = {
+          enable = true;
+          enableNg = true;
+          maxGenerations = mkDefault 8;
+          enableEditor = false;
+          panicOnChecksumMismatch = true;
+          secureBoot.enable = true;
+          extraEntries = ''
+            /Arch Linux
+              protocol: efi
+              path: boot():/EFI/Arch/linux-signed.efi
+
+            /Windows
+              protocol: efi
+              path: boot():/EFI/Microsoft/Boot/bootmgfw.efi
+          '';
+          style = {
+            graphicalTerminal.font.scale = "2x2";
+            wallpapers = [ ];
+          };
+        };
+      };
       kernel.sysctl."kernel.sysrq" = 1;
       extraModulePackages = [ config.boot.kernelPackages.v4l2loopback ];
       kernelModules = [ "v4l2loopback" ];
-    };
-
-    presets.refind = {
-      enable = true;
-      sign = true;
-      extraConfig = ''
-        banner icons/bg_black.png
-        small_icon_size 144
-        big_icon_size 384
-        selection_big   icons/selection_black-big.png
-        selection_small icons/selection_black-small.png
-        font hack-28.24.png
-        showtools firmware, shell, gdisk, memtest
-        scanfor external,optical,manual
-
-        menuentry "Arch Linux" {
-            loader /EFI/Arch/linux-signed.efi
-            submenuentry "Boot using linux-signed.efi.bak" {
-                loader /EFI/Arch/linux-signed.efi.bak
-            }
-            submenuentry "Boot linux-dracut" {
-                loader /EFI/Arch/linux-dracut.efi
-            }
-            submenuentry "Boot archiso" {
-                loader /EFI/Arch/archiso-signed.efi
-            }
-            graphics on
-        }
-
-        menuentry "Windows" {
-            loader /EFI/Microsoft/Boot/bootmgfw.efi
-            graphics on
-        }
-      '';
     };
 
     console.font = "${pkgs.spleen}/share/consolefonts/spleen-16x32.psfu";
@@ -153,6 +143,7 @@ in
       ifuse
       libimobiledevice
       libplist
+      sbctl
       sbsigntool
       smartmontools
       strongswan

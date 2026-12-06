@@ -20,7 +20,6 @@
     ./nogui.nix
     ./postgresql.nix
     ./preservation.nix
-    ./refind
     ./restic.nix
     ./router.nix
     ./shadowsocks.nix

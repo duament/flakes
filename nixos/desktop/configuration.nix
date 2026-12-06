@@ -19,10 +19,7 @@ in
     "syncthing/key".owner = config.services.syncthing.user;
   };
 
-  presets.refind = {
-    signKey = config.sops.secrets."sbsign-key".path;
-    signCert = config.sops.secrets."sbsign-cert".path;
-  };
+  boot.loader.limine.maxGenerations = 16;
 
   networking = {
     hostName = "desktop";
