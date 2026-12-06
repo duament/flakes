@@ -55,17 +55,19 @@ in
             configureParent = true;
             createLinkTarget = true;
           }
+        ]
+        ++ lib.concatMap (hostKey: [
           {
-            file = "/etc/ssh/ssh_host_ed25519_key";
+            file = hostKey.path;
             how = "symlink";
             configureParent = true;
           }
           {
-            file = "/etc/ssh/ssh_host_ed25519_key.pub";
+            file = "${hostKey.path}.pub";
             how = "symlink";
             configureParent = true;
           }
-        ];
+        ]) config.services.openssh.hostKeys;
         users.rvfg = {
           commonMountOptions = [
             "x-gvfs-hide"
