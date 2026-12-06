@@ -52,13 +52,13 @@
   };
   haier = {
     pname = "haier";
-    version = "v1.3.0";
+    version = "v1.4.0";
     src = fetchFromGitHub {
       owner = "banto6";
       repo = "haier";
-      rev = "v1.3.0";
+      rev = "v1.4.0";
       fetchSubmodules = false;
-      sha256 = "sha256-ZVz2Tfkrhq1xpYU4D749wTTePvqOEWmyNse3evDBUgk=";
+      sha256 = "sha256-UnNs9P+0+CBnY6y3VFonnGrUE4xOoErmkFrMdyfAnBk=";
     };
   };
   ksud = {
@@ -71,13 +71,13 @@
   };
   midea_auto_cloud = {
     pname = "midea_auto_cloud";
-    version = "v0.4.23";
+    version = "v0.4.24";
     src = fetchFromGitHub {
       owner = "sususweet";
       repo = "midea_auto_cloud";
-      rev = "v0.4.23";
+      rev = "v0.4.24";
       fetchSubmodules = false;
-      sha256 = "sha256-kWLjfpJ7PcnT6mKi6SYrCp90g/ECgFqTn57UUelSDP0=";
+      sha256 = "sha256-aNSeQMlQ13VnzR30WpECsnEI1KUdywVn0OfZ+7cTKR0=";
     };
   };
   owntracks-frontend = {
@@ -114,18 +114,18 @@
   };
   uuplugin-aarch64 = {
     pname = "uuplugin-aarch64";
-    version = "14.12.2";
+    version = "14.14.4";
     src = fetchurl {
-      url = "https://uurouter.gdl.netease.com/uuplugin/openwrt-aarch64/v14.12.2/uu.tar.gz";
-      sha256 = "sha256-aSnMHmtCJotU30anFbIBJ3h4kibxCFyfdD3BhDr47Ms=";
+      url = "https://uurouter.gdl.netease.com/uuplugin/openwrt-aarch64/v14.14.4/uu.tar.gz";
+      sha256 = "sha256-fiWvahaOpzuw45s2NLqcKCWpvX8S5XCKqUKWGTXT0kQ=";
     };
   };
   uuplugin-x86_64 = {
     pname = "uuplugin-x86_64";
-    version = "14.12.2";
+    version = "14.14.4";
     src = fetchurl {
-      url = "https://uurouter.gdl.netease.com/uuplugin/openwrt-x86_64/v14.12.2/uu.tar.gz";
-      sha256 = "sha256-ELDJbNswEt4jv7wg7XfMN+nEoetB/7T4WtphA1g6tWk=";
+      url = "https://uurouter.gdl.netease.com/uuplugin/openwrt-x86_64/v14.14.4/uu.tar.gz";
+      sha256 = "sha256-5UxB5sWLf0l6pWK3jiih+MtBV2JabP22+9uAjaVs+7c=";
     };
   };
 }
