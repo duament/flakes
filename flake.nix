@@ -126,10 +126,20 @@
             '';
           };
 
-          sops = pkgs.writeShellApplication {
+          sops = pkgs.sops.overrideAttrs (prev: {
+            src = pkgs.fetchFromGitHub {
+              owner = "duament";
+              repo = "sops";
+              tag = "v3.13.3-tag";
+              hash = "sha256-zb4wOFqYwymziWXokW0zrE8G/xDqhSlGLmRsCXjTePI=";
+            };
+            vendorHash = "sha256-Qkz/UzoNlEUWytY4fb9RCAnzEiX2Nz7nxzvRw0eP77M=";
+          });
+
+          sopsWrapper = pkgs.writeShellApplication {
             name = "sops";
             text = ''
-              exec ${pkgs.sops}/bin/sops --config ${pkgs.writeText "sops-config" data.sops.configText} "$@"
+              exec ${sops}/bin/sops --config ${pkgs.writeText "sops-config" data.sops.configText} "$@"
             '';
           };
 
@@ -147,7 +157,7 @@
               build-script
               deploy-lan-script
               deploy-script
-              sops
+              sopsWrapper
               treefmtWrapper
               update-script
               # keep-sorted end

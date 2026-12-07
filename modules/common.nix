@@ -180,10 +180,21 @@ with lib;
 
   systemd.services.systemd-importd.environment.SYSTEMD_IMPORT_BTRFS_QUOTA = "0";
 
-  sops = {
-    age.sshKeyPaths = [ "/persist/etc/ssh/ssh_host_ed25519_key" ];
-    gnupg.sshKeyPaths = [ ];
-  };
+  sops =
+    let
+      sops-install-secrets =
+        inputs.sops-nix.packages.${pkgs.stdenv.targetPlatform.system}.sops-install-secrets;
+    in
+    {
+      package = sops-install-secrets.overrideAttrs (prev: {
+        patches = (prev.patches or [ ]) ++ [
+          ../sops-nix.patch
+        ];
+        vendorHash = "sha256-IcJloTIvE20K/q9g4001jn9wwoNiJdD0fzIiDejG/jU=";
+      });
+      age.sshKeyPaths = [ "/persist/etc/ssh/ssh_host_ed25519_key" ];
+      gnupg.sshKeyPaths = [ ];
+    };
 
   system.stateVersion = "25.11";
 }
