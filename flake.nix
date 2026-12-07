@@ -140,7 +140,13 @@
           sopsWrapper = pkgs.writeShellApplication {
             name = "sops";
             text = ''
-              exec ${sopsWithPlugins}/bin/sops --config ${pkgs.writeText "sops-config" data.sops.configText} "$@"
+              DIR="''${XDG_RUNTIME_DIR:-/tmp}/age-yubikey"
+              mkdir -p "$DIR"
+              chmod 700 "$DIR"
+              trap 'rm -rf "$DIR"' EXIT
+              ${pkgs.lib.getExe pkgs.age-plugin-yubikey} -i > "$DIR/id"
+              export SOPS_AGE_KEY_FILE="$DIR/id"
+              ${sopsWithPlugins}/bin/sops --config ${pkgs.writeText "sops-config" data.sops.configText} "$@"
             '';
           };
 
