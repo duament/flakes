@@ -23,7 +23,6 @@ let
     de1 = "age1tmuv8tuh0ua944qyyq4dd5gsu3gxeqq6etzh5t2d6e0l6zpkap0qz8a3wv";
     de2 = "age1tntyd0uuwzngqn90ch657zae87y87jwgpvj7alu2k3d395ru7dcq8w0039";
     g2 = "age1p0zk8hsck6jplwam9e5dajqguvnkcq2ap2xzkh332q7jy46v4uds3k7w9g";
-    nixctnr = "age192t8u22pq3yhwr7u8zrg38kdxvsxk7n7h4wykjgnsz6u2zx3effqdsmdhc";
   };
 
   workstation = [
