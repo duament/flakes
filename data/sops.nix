@@ -26,6 +26,11 @@ let
     nixctnr = "age192t8u22pq3yhwr7u8zrg38kdxvsxk7n7h4wykjgnsz6u2zx3effqdsmdhc";
   };
 
+  workstation = [
+    "desktop"
+    "xiaoxin"
+  ];
+
 in
 
 rec {
@@ -35,43 +40,25 @@ rec {
   secrets = {
     "secrets/passwd.yaml" = builtins.attrNames machines;
     "secrets/shadowsocks.yaml" = [ "rpi3" ];
-    "secrets/ssh-keys.yaml" = [
-      "desktop"
-      "xiaoxin"
-    ];
-    "secrets/restic.yaml" = [
-      "desktop"
-      "xiaoxin"
+    "secrets/ssh-keys.yaml" = workstation;
+    "secrets/restic.yaml" = workstation ++ [
       "t430"
       "router"
       "nl"
       "or2"
       "or3"
     ];
-    "secrets/github-token.yaml" = [
+    "secrets/github-token.yaml" = workstation ++ [
       "work"
-      "desktop"
-      "xiaoxin"
     ];
-    "secrets/avbroot.yaml" = [
-      "desktop"
-      "xiaoxin"
-    ];
-    "secrets/wireless.yaml" = [
-      "desktop"
-      "xiaoxin"
-    ];
-    "secrets/uu.yaml" = [
+    "secrets/avbroot.yaml" = workstation;
+    "secrets/wireless.yaml" = workstation;
+    "secrets/uu.yaml" = workstation ++ [
       "rpi3"
       "t430"
       "router"
-      "desktop"
-      "xiaoxin"
     ];
-    "secrets/workstation.yaml" = [
-      "desktop"
-      "xiaoxin"
-    ];
+    "secrets/workstation.yaml" = workstation;
   }
   // (builtins.listToAttrs (
     builtins.attrValues (
