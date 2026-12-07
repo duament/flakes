@@ -135,11 +135,12 @@
             };
             vendorHash = "sha256-Qkz/UzoNlEUWytY4fb9RCAnzEiX2Nz7nxzvRw0eP77M=";
           });
+          sopsWithPlugins = sops.withAgePlugins (p: with p; [ age-plugin-yubikey ]);
 
           sopsWrapper = pkgs.writeShellApplication {
             name = "sops";
             text = ''
-              exec ${sops}/bin/sops --config ${pkgs.writeText "sops-config" data.sops.configText} "$@"
+              exec ${sopsWithPlugins}/bin/sops --config ${pkgs.writeText "sops-config" data.sops.configText} "$@"
             '';
           };
 
