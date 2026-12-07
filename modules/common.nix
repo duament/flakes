@@ -192,8 +192,10 @@ with lib;
         ];
         vendorHash = "sha256-IcJloTIvE20K/q9g4001jn9wwoNiJdD0fzIiDejG/jU=";
       });
-      age.sshKeyPaths = [ "/persist/etc/ssh/ssh_host_ed25519_key" ];
-      gnupg.sshKeyPaths = [ ];
+      age = {
+        keyFile = "/persist/key.txt";
+        sshKeyPaths = [ "/persist/etc/ssh/ssh_host_ed25519_key" ];
+      };
     };
 
   system.stateVersion = "25.11";
