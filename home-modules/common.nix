@@ -41,7 +41,7 @@
     historyLimit = 10000;
     keyMode = "vi";
     mouse = true;
-    terminal = "screen-256color";
+    terminal = "tmux-256color";
     plugins = with pkgs.tmuxPlugins; [
       {
         plugin = catppuccin;
