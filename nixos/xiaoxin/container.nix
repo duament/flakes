@@ -54,6 +54,8 @@
       self.nixosModules.myHomeModules
     ];
 
+    presets.python.enable = true;
+
     home.packages = with pkgs; [
       # keep-sorted start
       pi-coding-agent
