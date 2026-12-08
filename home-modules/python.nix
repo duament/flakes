@@ -17,8 +17,10 @@ let
       whatthepatch
       python-lsp-ruff
 
+      httpx
       ipython
       requests
+      pyyaml
     ]
     ++ cfg.extraPackages python-packages;
   python-with-my-packages = pkgs.python3.withPackages my-python-packages;
