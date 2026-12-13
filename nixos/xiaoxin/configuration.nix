@@ -130,7 +130,10 @@
       "--bind=/home/rvfg/projects/nixpkgs:/home/rvfg/projects/nixpkgs:owneridmap"
       "--network-veth"
     ];
-    specialArgs = { inherit inputs self; };
+    specialArgs = {
+      inherit inputs self;
+      hostConfig = config;
+    };
     config = import ./container.nix;
   };
 

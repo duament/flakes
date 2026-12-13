@@ -1,4 +1,5 @@
 {
+  hostConfig,
   inputs,
   lib,
   pkgs,
@@ -12,6 +13,8 @@
     inputs.sops-nix.nixosModules.sops
     self.nixosModules.myModules
   ];
+
+  nixpkgs.flake.source = hostConfig.nixpkgs.flake.source;
 
   users.allowNoPasswordLogin = true;
 
