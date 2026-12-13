@@ -349,6 +349,7 @@ in
       "-enableTCP6"
       "-retention.maxDiskSpaceUsageBytes=64GiB"
       "-retentionPeriod=12w"
+      "-futureRetention=100y"
     ];
     listenAddress = "unix:/run/victorialogs/sock";
   };
@@ -363,6 +364,7 @@ in
     enable = true;
     extraOptions = [
       "-enableTCP6"
+      "-futureRetention=100y"
     ];
     listenAddress = "unix:/run/victoriametrics/sock";
     prometheusConfig.scrape_configs = [
