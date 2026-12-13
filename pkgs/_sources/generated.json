@@ -106,11 +106,11 @@
         "pinned": false,
         "src": {
             "name": null,
-            "sha256": "sha256-KbUPlGo8xAsErvPdWHra0if+D3Dt+cVrAshEefCw6VQ=",
+            "sha256": "sha256-qcT//hdQ4T5/NU+mj1m3DKbGPD4sUHpuM1+lZYp3Wyg=",
             "type": "url",
-            "url": "https://github.com/tiann/KernelSU/releases/download/v3.3.1/ksud-x86_64-unknown-linux-musl"
+            "url": "https://github.com/tiann/KernelSU/releases/download/v3.3.2/ksud-x86_64-unknown-linux-musl"
         },
-        "version": "v3.3.1"
+        "version": "v3.3.2"
     },
     "midea_auto_cloud": {
         "cargoLock": null,

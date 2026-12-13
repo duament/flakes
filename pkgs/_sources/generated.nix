@@ -63,10 +63,10 @@
   };
   ksud = {
     pname = "ksud";
-    version = "v3.3.1";
+    version = "v3.3.2";
     src = fetchurl {
-      url = "https://github.com/tiann/KernelSU/releases/download/v3.3.1/ksud-x86_64-unknown-linux-musl";
-      sha256 = "sha256-KbUPlGo8xAsErvPdWHra0if+D3Dt+cVrAshEefCw6VQ=";
+      url = "https://github.com/tiann/KernelSU/releases/download/v3.3.2/ksud-x86_64-unknown-linux-musl";
+      sha256 = "sha256-qcT//hdQ4T5/NU+mj1m3DKbGPD4sUHpuM1+lZYp3Wyg=";
     };
   };
   midea_auto_cloud = {
