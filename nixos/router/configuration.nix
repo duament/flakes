@@ -17,7 +17,6 @@ in
     # keep-sorted start
     ./cn-slice.nix
     ./dns.nix
-    ./fakesip.nix
     ./grafana.nix
     ./gre.nix
     ./home-assistant
