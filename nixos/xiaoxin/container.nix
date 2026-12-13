@@ -57,6 +57,8 @@
       self.nixosModules.myHomeModules
     ];
 
+    presets.ssh.enable = true;
+    presets.git.enable = true;
     presets.python.enable = true;
 
     programs.cargo.enable = true;
