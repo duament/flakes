@@ -38,6 +38,7 @@ with lib;
       options = "--delete-older-than 14d";
       dates = "weekly";
     };
+    channel.enable = false;
     registry.nixpkgs.flake = inputs.nixpkgs;
   };
 
