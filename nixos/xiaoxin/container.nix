@@ -56,6 +56,8 @@
 
     presets.python.enable = true;
 
+    programs.cargo.enable = true;
+
     home.packages = with pkgs; [
       # keep-sorted start
       pi-coding-agent
