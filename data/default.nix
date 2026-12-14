@@ -12,5 +12,4 @@ rec {
   swanctl-gfw = import ./swanctl-gfw.nix { inherit dns; };
 
   ef = "enfla" + "me.cn";
-  efcom = "enfla" + "me-tech.com";
 }
