@@ -47,9 +47,7 @@ rec {
       "or2"
       "or3"
     ];
-    "secrets/github-token.yaml" = workstation ++ [
-      "work"
-    ];
+    "secrets/github-token.yaml" = workstation;
     "secrets/avbroot.yaml" = workstation;
     "secrets/wireless.yaml" = workstation;
     "secrets/uu.yaml" = workstation ++ [
