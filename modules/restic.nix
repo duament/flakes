@@ -37,6 +37,7 @@ in
       exclude = [
         # keep-sorted start
         "/persist/home/*/.cache"
+        "/persist/home/*/projects"
         "/persist/var/cache"
         "/persist/var/lib/postgresql"
         "/persist/var/log"
