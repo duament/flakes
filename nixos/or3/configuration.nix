@@ -73,11 +73,10 @@ in
     };
   };
 
-  services.nix-serve = {
+  services.harmonia.cache = {
     enable = true;
-    bindAddress = "localhost";
-    port = 5000;
-    secretKeyFile = config.sops.secrets.cache.path;
+    signKeyPaths = [ config.sops.secrets.cache.path ];
+    settings.bind = "[::1]:5000";
   };
 
   services.keycloak = {
@@ -238,8 +237,7 @@ in
           "~ ^/(rest|share)".proxyPass = proxy_address;
         };
       "cache.rvf6.com".locations."/".proxyPass =
-        with config.services.nix-serve;
-        "http://${bindAddress}:${toString port}/";
+        "http://${config.services.harmonia.cache.settings.bind}/";
       "id.rvf6.com".locations."/" = {
         proxyPass = with config.services.keycloak.settings; "http://${http-host}:${toString http-port}/";
         extraConfig = ''
