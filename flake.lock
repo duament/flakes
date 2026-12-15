@@ -3,11 +3,11 @@
     "chn-cidr-list": {
       "flake": false,
       "locked": {
-        "lastModified": 1797044530,
-        "narHash": "sha256-U3gqa1LXFvy+NLEO2ie3flZpVRE63vu9OUIEhB3FCDM=",
+        "lastModified": 1797303737,
+        "narHash": "sha256-pusb/Im3ymPjAVVuZVwM8XevNnoPysFdILg9nLHUgx0=",
         "owner": "fernvenue",
         "repo": "chn-cidr-list",
-        "rev": "c2d2d777a8cb5b24711f1d351e333f62a0eac880",
+        "rev": "4a80937f7126d92dc1e3886904c16626e921f662",
         "type": "github"
       },
       "original": {
@@ -23,11 +23,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796912355,
-        "narHash": "sha256-wqU68YYaaIq4x24qBe3IrlnOwxrB5DPYrHY2gbDIcWs=",
+        "lastModified": 1797255597,
+        "narHash": "sha256-JmALrym7jFLg1smW4prFfy1QQRjbe61HKHvqlVOuNlk=",
         "owner": "nix-community",
         "repo": "disko",
-        "rev": "e1bafa5eb173b5449fd61e5cb39ec175418fb15e",
+        "rev": "6a4d8dfe4ae5803b9a16c7312cd37376afe2cdcb",
         "type": "github"
       },
       "original": {
@@ -39,11 +39,11 @@
     "dnsmasq-china-list": {
       "flake": false,
       "locked": {
-        "lastModified": 1797102673,
-        "narHash": "sha256-33IdYDjen40RPFWcwz7njLFPySR3Rf6ZNBpRyBVBoxw=",
+        "lastModified": 1797326558,
+        "narHash": "sha256-HT5ORfK/zOF81UAm9l3CIM9sswooUgHy/94goxrNlfA=",
         "owner": "felixonmars",
         "repo": "dnsmasq-china-list",
-        "rev": "a1d0af0dba014c461a8f545418951e4e6e0e7bd7",
+        "rev": "ae239973646a019514822480e7bfb8d8cfd80731",
         "type": "github"
       },
       "original": {
@@ -77,11 +77,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797038586,
-        "narHash": "sha256-BAeblF1vhRSieACIPO/f7nRQf3Sg+SjUnzUfTohkbkg=",
+        "lastModified": 1797319809,
+        "narHash": "sha256-T/W6s4fheYYbXMl5tEBDze285vLfC+EenwV7xyW8bRU=",
         "owner": "nix-community",
         "repo": "home-manager",
-        "rev": "0b24159c6be524bdfa9f757e679c3d3f35cae85e",
+        "rev": "e2161c597c8ffcb518c28dd47bbd16db28a7cc9c",
         "type": "github"
       },
       "original": {
@@ -92,11 +92,11 @@
     },
     "nixpkgs": {
       "locked": {
-        "lastModified": 1797136140,
-        "narHash": "sha256-OyRUkB7hLV9b2b/wbYpDbBJQroZY0Y58/Qw4wrxjWXY=",
+        "lastModified": 1797337961,
+        "narHash": "sha256-ritz5b+bkqqFrV9mkOSg/fcLHy0f0zrE4cCQj3kmyYo=",
         "owner": "duament",
         "repo": "nixpkgs",
-        "rev": "3b7e543435f1094498a5a7f04185becf907ac741",
+        "rev": "33eac0ffa567ea2e2240cea0ebe4fbea30470292",
         "type": "github"
       },
       "original": {
