@@ -157,7 +157,7 @@ in
 
   security.acme.certs.${hostname}.reloadServices = [
     "postfix.service"
-    "dovecot2.service"
+    "dovecot.service"
   ];
 
 }
