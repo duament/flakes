@@ -203,6 +203,7 @@ in
     enable = true;
     enablePg = true;
     exclude = [
+      "/persist/var/lib/grafana/plugins"
       "/persist/var/lib/mastodon/public-system/cache"
       "/persist/var/lib/music"
       "/persist/var/lib/prometheus2"
