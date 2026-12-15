@@ -105,7 +105,6 @@ in
         static_configs = [
           {
             targets = [
-              "t430.rvf6.com"
               "nl.rvf6.com"
               "or2.rvf6.com"
               "or3.rvf6.com"

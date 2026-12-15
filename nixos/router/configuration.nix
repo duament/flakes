@@ -32,7 +32,6 @@ in
   ];
 
   presets.nogui.enable = true;
-  presets.metrics.enable = true;
   presets.swanctl-gfw.enableClient = true;
 
   systemd.network.networks."25-xfrm-g2".routingPolicyRules = [
@@ -383,21 +382,50 @@ in
     };
   };
 
-  services.telegraf.extraConfig.inputs.ping = {
-    urls = [
-      "10.5.0.5" # g2
-      "10.5.0.17" # nl
-      "10.5.0.9" # de1
-      "10.5.0.33" # de2
-      "10.5.0.49" # jp3
-      "10.5.1.1" # gre-jp
-      "10.6.18.29" # wg-jp
-    ];
-    method = "native";
-    count = 5;
-    ping_interval = "0.2s";
-    deadline = "10s";
-    privileged = false;
+  services.telegraf = {
+    enable = true;
+    extraConfig = {
+      inputs = {
+        cpu = { };
+        disk = {
+          ignore_fs = [
+            "tmpfs"
+            "devtmpfs"
+            "devfs"
+            "overlay"
+            "aufs"
+            "squashfs"
+          ];
+          ignore_mount_opts = [ "bind" ];
+        };
+        diskio = { };
+        mem = { };
+        net = { };
+        processes = { };
+        system = { };
+        systemd_units = { };
+        ping = {
+          urls = [
+            "10.5.0.5" # g2
+            "10.5.0.17" # nl
+            "10.5.0.9" # de1
+            "10.5.0.33" # de2
+            "10.5.0.49" # jp3
+            "10.5.1.1" # gre-jp
+            "10.6.18.29" # wg-jp
+          ];
+          method = "native";
+          count = 5;
+          ping_interval = "0.2s";
+          deadline = "10s";
+          privileged = false;
+        };
+      };
+      outputs.prometheus_client = {
+        listen = "[::1]:9273";
+        metric_version = 2;
+        path = "/metrics";
+      };
+    };
   };
-
 }
