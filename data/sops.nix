@@ -40,10 +40,7 @@ rec {
     "secrets/shadowsocks.yaml" = [ "rpi3" ];
     "secrets/ssh-keys.yaml" = workstation;
     "secrets/restic.yaml" = workstation ++ [
-      "t430"
-      "router"
       "nl"
-      "or2"
       "or3"
     ];
     "secrets/github-token.yaml" = workstation;
