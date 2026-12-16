@@ -38,6 +38,7 @@ in
         # keep-sorted start
         "/persist/home/*/.cache"
         "/persist/home/*/projects"
+        "/persist/key.txt"
         "/persist/var/cache"
         "/persist/var/lib/postgresql"
         "/persist/var/log"
