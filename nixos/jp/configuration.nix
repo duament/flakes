@@ -183,7 +183,6 @@ in
     };
   };
   systemd.services.miniflux = {
-    before = [ "nginx.service" ];
     environment.CREATE_ADMIN = mkForce "1";
     serviceConfig.LoadCredential = [
       "admin_username:${config.sops.secrets."miniflux/admin_username".path}"
@@ -201,9 +200,13 @@ in
       "rss.rvf6.com".locations."/".proxyPass = "http://unix:/run/miniflux/miniflux:/";
     };
   };
-  systemd.services.nginx.serviceConfig.SupplementaryGroups = [
-    config.services.pocket-id.group
-    "miniflux"
-  ];
+  systemd.services.nginx = {
+    after = [ "miniflux.service" ];
+    wants = [ "miniflux.service" ];
+    serviceConfig.SupplementaryGroups = [
+      config.services.pocket-id.group
+      "miniflux"
+    ];
+  };
 
 }
