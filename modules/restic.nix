@@ -49,7 +49,9 @@ in
       repository = "s3:s3.us-west-004.backblazeb2.com/restic-rvfg";
       environmentFile = config.sops.secrets."restic/s3".path;
       timerConfig = {
-        OnCalendar = "daily";
+        OnCalendar = "03:00";
+        Persistent = true;
+        RandomizedDelaySec = "5h";
       };
       extraBackupArgs = [ "--compression=auto" ];
       backupPrepareCommand = lib.optionalString cfg.enablePg ''
