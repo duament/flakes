@@ -10,6 +10,10 @@ in
 
   presets.nogui.enable = true;
   presets.disko.enable = true;
+  presets.restic = {
+    enable = true;
+    enablePg = true;
+  };
 
   sops.defaultSopsFile = ./secrets.yaml;
   sops.secrets = {
