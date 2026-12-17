@@ -46,7 +46,6 @@ let
 in
 {
   presets.nogui.enable = true;
-  presets.metrics.enable = true;
   presets.spire.metricsClient.enable = true;
 
   sops.defaultSopsFile = ./secrets.yaml;

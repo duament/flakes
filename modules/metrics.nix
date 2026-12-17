@@ -9,6 +9,7 @@ let
   inherit (lib)
     escapeShellArgs
     getExe
+    mkDefault
     mkEnableOption
     mkIf
     mkMerge
@@ -109,6 +110,13 @@ in
   };
 
   config = mkMerge [
+    {
+      # Controlled by metricsHosts in data/spire.nix
+      presets.metrics.enable = mkDefault (
+        builtins.elem config.networking.hostName self.data.spire.metricsHosts
+      );
+    }
+
     (mkIf cfg.enable telegrafBase)
 
     (mkIf (cfg.enable && cfg.transport == "plain") {

@@ -9,7 +9,7 @@ let
   workloadId = host: role: "spiffe://${trustDomain}/host/${host}/${role}";
   fqdn = host: dns.${host}.fqdn;
 
-  # data/dns.nix hosts that currently enable presets.metrics and are covered by mTLS
+  # Hosts that enable presets.metrics by default (see modules/metrics.nix) and are covered by mTLS
   metricsHosts = [
     "nl"
     "or1"

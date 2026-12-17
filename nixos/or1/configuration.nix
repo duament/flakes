@@ -9,7 +9,6 @@
     enable = true;
     device = "/dev/sda";
   };
-  presets.metrics.enable = true;
 
   sops.defaultSopsFile = ./secrets.yaml;
   sops.secrets = {

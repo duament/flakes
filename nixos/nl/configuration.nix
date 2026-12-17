@@ -15,7 +15,6 @@ in
   ];
 
   presets.nogui.enable = true;
-  presets.metrics.enable = true;
   presets.swanctl-gfw.enableServer = true;
 
   sops.defaultSopsFile = ./secrets.yaml;
