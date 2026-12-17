@@ -229,7 +229,8 @@ in
       "/persist/var/lib/grafana/plugins"
       "/persist/var/lib/mastodon/public-system/cache"
       "/persist/var/lib/music"
-      "/persist/var/lib/victoriametrics"
+      "/persist/var/lib/prometheus2"
+      "/persist/var/lib/private/victoriametrics"
     ];
   };
 
