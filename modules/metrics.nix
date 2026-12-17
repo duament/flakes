@@ -34,9 +34,12 @@ let
   spiffeHelperCmd = pkgs.writeShellScript "spiffe-helper-telegraf-cmd" ''
     set -eu
     ${pkgs.systemd}/bin/systemd-notify --ready || true
-    if ${pkgs.systemd}/bin/systemctl is-active --quiet telegraf.service; then
-      ${pkgs.systemd}/bin/systemctl reload telegraf.service
+    if [[ -e "${spiffeDir}/.initialized" ]]; then
+      if ${pkgs.systemd}/bin/systemctl is-active --quiet telegraf.service; then
+        ${pkgs.systemd}/bin/systemctl reload telegraf.service
+      fi
     fi
+    : > "${spiffeDir}/.initialized"
   '';
 
   spiffeHelperConfig = pkgs.writeText "spiffe-helper-telegraf.hcl" ''
