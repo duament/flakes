@@ -6,10 +6,49 @@
 }:
 let
   musicDir = "/var/lib/music";
+  spire = self.data.spire;
+  dns = self.data.dns;
+  useSpiffeMetrics = config.presets.spire.metricsClient.enable;
+  scrapeConfigs =
+    if useSpiffeMetrics then
+      map (host: {
+        job_name = "telegraf-${host}";
+        scheme = "https";
+        tls_config = {
+          ca_file = "/run/spiffe-victoriametrics/svid_bundle.pem";
+          cert_file = "/run/spiffe-victoriametrics/svid.pem";
+          key_file = "/run/spiffe-victoriametrics/svid_key.pem";
+          server_name = dns.${host}.fqdn;
+        };
+        static_configs = [
+          {
+            targets = [ "${if host == "or3" then "[::1]" else dns.${host}.fqdn}:9317" ];
+            labels.instance = host;
+          }
+        ];
+      }) spire.metricsHosts
+    else
+      [
+        {
+          job_name = "metrics";
+          scheme = "https";
+          static_configs = [
+            {
+              targets = [
+                "nl.rvf6.com"
+                "or2.rvf6.com"
+                "or3.rvf6.com"
+              ];
+            }
+          ];
+        }
+      ];
 in
 {
   presets.nogui.enable = true;
   presets.metrics.enable = true;
+  # Enable when switching to SPIFFE mTLS scraping (also add or3 to agentHosts in data/spire.nix)
+  # presets.spire.metricsClient.enable = true;
 
   sops.defaultSopsFile = ./secrets.yaml;
   sops.secrets = {
@@ -93,25 +132,11 @@ in
   systemd.services.keycloak.environment.JAVA_OPTS_APPEND =
     "-Djava.net.preferIPv4Stack=false -Djava.net.preferIPv6Addresses=true";
 
-  services.prometheus = {
+  services.victoriametrics = {
     enable = true;
-    listenAddress = "[::1]";
-    port = 9090;
-    scrapeConfigs = [
-      {
-        job_name = "metrics";
-        scheme = "https";
-        static_configs = [
-          {
-            targets = [
-              "nl.rvf6.com"
-              "or2.rvf6.com"
-              "or3.rvf6.com"
-            ];
-          }
-        ];
-      }
-    ];
+    listenAddress = "[::1]:8428";
+    extraOptions = [ "-enableTCP6" ];
+    prometheusConfig.scrape_configs = scrapeConfigs;
   };
 
   services.grafana = {
@@ -124,7 +149,7 @@ in
         {
           name = "Prometheus";
           type = "prometheus";
-          url = with config.services.prometheus; "http://${listenAddress}:${toString port}";
+          url = "http://${config.services.victoriametrics.listenAddress}";
         }
       ];
     };
@@ -205,7 +230,7 @@ in
       "/persist/var/lib/grafana/plugins"
       "/persist/var/lib/mastodon/public-system/cache"
       "/persist/var/lib/music"
-      "/persist/var/lib/prometheus2"
+      "/persist/var/lib/victoriametrics"
     ];
   };
 
@@ -247,8 +272,7 @@ in
         '';
       };
       "prom.rvf6.com".locations."/".proxyPass =
-        with config.services.prometheus;
-        "http://${listenAddress}:${toString port}/";
+        "http://${config.services.victoriametrics.listenAddress}/";
       "graf.rvf6.com".locations."/".proxyPass =
         "http://unix:${config.services.grafana.settings.server.socket}:/";
     };

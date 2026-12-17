@@ -1,4 +1,4 @@
-{ config, lib, ... }:
+{ ... }:
 {
   presets.nogui.enable = true;
   presets.metrics.enable = true;

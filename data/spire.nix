@@ -1,0 +1,62 @@
+{ dns }:
+let
+  trustDomain = "rvf6.com";
+  serverHost = "jp";
+  serverAddress = "jp.rvf6.com";
+  serverPort = 9443;
+
+  nodeId = host: "spiffe://${trustDomain}/node/${host}";
+  workloadId = host: role: "spiffe://${trustDomain}/host/${host}/${role}";
+  fqdn = host: dns.${host}.fqdn;
+
+  # data/dns.nix hosts that currently enable presets.metrics and are covered by mTLS
+  metricsHosts = [
+    "nl"
+    "or1"
+    "or2"
+    "or3"
+    "sg"
+  ];
+  scraperHost = "or3";
+
+  workloadEntries =
+    map (host: {
+      spiffeID = workloadId host "telegraf";
+      parentID = nodeId host;
+      selectors = [ "systemd:id:spiffe-helper-telegraf.service" ];
+      dnsNames = [ (fqdn host) ];
+    }) metricsHosts
+    ++ [
+      {
+        spiffeID = workloadId scraperHost "victoriametrics";
+        parentID = nodeId scraperHost;
+        selectors = [ "systemd:id:spiffe-helper-victoriametrics.service" ];
+        dnsNames = [ (fqdn scraperHost) ];
+      }
+    ];
+in
+{
+  inherit
+    trustDomain
+    serverHost
+    serverAddress
+    serverPort
+    nodeId
+    workloadId
+    fqdn
+    metricsHosts
+    scraperHost
+    workloadEntries
+    ;
+
+  # Add hosts here before enabling their SPIRE agent. Each host also needs
+  # `spire/join-token` in nixos/<host>/secrets.yaml, generated on jp with:
+  #   spire-server token generate -spiffeID spiffe://rvf6.com/node/<host> -ttl 3600
+  # Notes:
+  # - `-ttl` is in seconds (default 600)
+  # - copy only the token value from the `Token: <value>` output
+  # - join tokens are single-use and expire; if a host loses
+  #   /var/lib/spire/agent or its attested node is removed, generate a new
+  #   token and update the sops secret
+  agentHosts = metricsHosts;
+}

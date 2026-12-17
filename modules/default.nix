@@ -26,6 +26,7 @@
     ./sing-box.nix
     ./smartdns-china-list.nix
     ./smartdns.nix
+    ./spire
     ./ssh-agent.nix
     ./swanctl-dynamic-ipv6.nix
     ./swanctl-gfw

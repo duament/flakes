@@ -1,6 +1,7 @@
 { inputs, lib, ... }:
 rec {
   dns = import ./dns.nix;
+  spire = import ./spire.nix { inherit dns; };
   nftChinaIP = import ./nft-china-ip.nix { inherit inputs lib; };
   sops = import ./sops.nix;
   sshPub = import ./ssh-pubkeys.nix;

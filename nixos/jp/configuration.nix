@@ -10,6 +10,7 @@ in
 
   presets.nogui.enable = true;
   presets.disko.enable = true;
+  presets.spire.server.enable = true;
   presets.restic = {
     enable = true;
     enablePg = true;
