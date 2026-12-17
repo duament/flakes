@@ -47,8 +47,7 @@ in
 {
   presets.nogui.enable = true;
   presets.metrics.enable = true;
-  # Enable when switching to SPIFFE mTLS scraping (also add or3 to agentHosts in data/spire.nix)
-  # presets.spire.metricsClient.enable = true;
+  presets.spire.metricsClient.enable = true;
 
   sops.defaultSopsFile = ./secrets.yaml;
   sops.secrets = {
