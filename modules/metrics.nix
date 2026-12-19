@@ -162,7 +162,6 @@ in
             "-config"
             spiffeHelperConfig
           ];
-          ExecStopPost = "-${pkgs.coreutils}/bin/rm -f ${spiffeDir}/.initialized";
           Restart = "always";
           RestartSec = 5;
           ProtectSystem = "strict";
