@@ -96,7 +96,10 @@ in
   services.victoriametrics = {
     enable = true;
     listenAddress = "[::1]:8428";
-    extraOptions = [ "-enableTCP6" ];
+    extraOptions = [
+      "-enableTCP6"
+      "-retentionPeriod=6M"
+    ];
     prometheusConfig.scrape_configs = map (host: {
       job_name = "telegraf-${host}";
       scheme = "https";
