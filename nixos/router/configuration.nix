@@ -363,6 +363,7 @@ in
     enable = true;
     extraOptions = [
       "-enableTCP6"
+      "-retentionPeriod=6M"
       "-futureRetention=100y"
     ];
     listenAddress = "unix:/run/victoriametrics/sock";
