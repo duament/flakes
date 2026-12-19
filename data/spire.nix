@@ -18,11 +18,17 @@ let
 
   # Hosts that enable presets.metrics by default (see modules/metrics.nix) and are covered by mTLS
   metricsHosts = [
+    # keep-sorted start
+    "de1"
+    "de2"
+    "jp"
+    "jp3"
     "nl"
     "or1"
     "or2"
     "or3"
     "sg"
+    # keep-sorted end
   ];
   scraperHost = "or3";
 
