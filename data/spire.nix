@@ -31,7 +31,9 @@ let
         spiffeID = workloadId scraperHost "victoriametrics";
         parentID = nodeId scraperHost;
         selectors = [ "systemd:id:spiffe-helper-victoriametrics.service" ];
-        dnsNames = [ (fqdn scraperHost) ];
+        # Authenticated by telegraf via URI SAN (tls_allowed_clients = ["uri:..."]),
+        # so no DNS SAN is needed on the scraper SVID.
+        dnsNames = [ ];
       }
     ];
 in

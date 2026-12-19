@@ -98,10 +98,10 @@ in
         '';
       };
 
-      allowedClientDNSNames = mkOption {
+      allowedClientSPIFFEIDs = mkOption {
         type = types.listOf types.str;
-        default = [ (self.data.dns.${self.data.spire.scraperHost}.fqdn) ];
-        description = "Client certificate DNS SAN allowlist for mtls transport (checked by telegraf tls_allowed_dns_names).";
+        default = [ (self.data.spire.workloadId self.data.spire.scraperHost "victoriametrics") ];
+        description = "Client certificate SPIFFE ID allowlist for mtls transport (checked by telegraf tls_allowed_clients using the URI SAN).";
       };
     };
   };
@@ -136,7 +136,7 @@ in
         tls_cert = "${spiffeDir}/svid.pem";
         tls_key = "${spiffeDir}/svid_key.pem";
         tls_allowed_cacerts = [ "${spiffeDir}/svid_bundle.pem" ];
-        tls_allowed_dns_names = cfg.allowedClientDNSNames;
+        tls_allowed_clients = map (id: "uri:${id}") cfg.allowedClientSPIFFEIDs;
         tls_min_version = "TLS13";
       };
 
