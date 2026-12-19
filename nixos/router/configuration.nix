@@ -11,6 +11,7 @@ let
   systemdHarden = self.data.systemdHarden;
 
   selfSignedHostnames = builtins.attrNames config.presets.nginx.selfSignedVirtualHosts;
+  routerHostnames = selfSignedHostnames ++ [ "router.rvf6.com" ];
 in
 {
   imports = [
@@ -119,8 +120,8 @@ in
 
   networking.hostName = "router";
   networking.hosts = {
-    "10.8.0.1" = selfSignedHostnames;
-    "fdd0::1" = selfSignedHostnames;
+    "10.8.0.1" = routerHostnames;
+    "fdd0::1" = routerHostnames;
   };
   networking.firewall = {
     checkReversePath = "loose";
