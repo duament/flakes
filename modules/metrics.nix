@@ -51,57 +51,16 @@ let
     cert_file_mode = 0644
     key_file_mode = 0640
   '';
-
-  telegrafBase = {
-    services.telegraf = {
-      enable = true;
-      extraConfig = {
-        inputs = {
-          cpu = { };
-          disk = {
-            ignore_fs = [
-              "tmpfs"
-              "devtmpfs"
-              "devfs"
-              "overlay"
-              "aufs"
-              "squashfs"
-            ];
-            ignore_mount_opts = [ "bind" ];
-          };
-          diskio = { };
-          mem = { };
-          net = { };
-          processes = { };
-          system = { };
-          systemd_units = { };
-        };
-      };
-    };
-  };
 in
 {
   options = {
     presets.metrics = {
       enable = mkEnableOption "export server metrics";
 
-      transport = mkOption {
-        type = types.enum [
-          "plain"
-          "mtls"
-        ];
-        default = "mtls";
-        description = ''
-          How the telegraf prometheus_client endpoint is exposed:
-          - "plain": listen on [::1]:9273 and proxy via nginx <host>.rvf6.com/metrics (ACME TLS, no client auth)
-          - "mtls": listen on [::]:9317 with SPIFFE X.509-SVID mTLS (SPIRE)
-        '';
-      };
-
       allowedClientSPIFFEIDs = mkOption {
         type = types.listOf types.str;
         default = [ (self.data.spire.workloadId self.data.spire.scraperHost "victoriametrics") ];
-        description = "Client certificate SPIFFE ID allowlist for mtls transport (checked by telegraf tls_allowed_clients using the URI SAN).";
+        description = "Client certificate SPIFFE ID allowlist (checked by telegraf tls_allowed_clients using the URI SAN).";
       };
     };
   };
@@ -114,30 +73,41 @@ in
       );
     }
 
-    (mkIf cfg.enable telegrafBase)
-
-    (mkIf (cfg.enable && cfg.transport == "plain") {
-      services.telegraf.extraConfig.outputs.prometheus_client = {
-        listen = "[::1]:9273";
-        metric_version = 2;
-        path = "/metrics";
-      };
-
-      services.nginx.virtualHosts."${config.networking.hostName}.rvf6.com".locations."/metrics" = {
-        proxyPass = "http://${config.services.telegraf.extraConfig.outputs.prometheus_client.listen}";
-      };
-    })
-
-    (mkIf (cfg.enable && cfg.transport == "mtls") {
-      services.telegraf.extraConfig.outputs.prometheus_client = {
-        listen = "[::]:9317";
-        metric_version = 2;
-        path = "/metrics";
-        tls_cert = "${spiffeDir}/svid.pem";
-        tls_key = "${spiffeDir}/svid_key.pem";
-        tls_allowed_cacerts = [ "${spiffeDir}/svid_bundle.pem" ];
-        tls_allowed_clients = map (id: "uri:${id}") cfg.allowedClientSPIFFEIDs;
-        tls_min_version = "TLS13";
+    (mkIf cfg.enable {
+      services.telegraf = {
+        enable = true;
+        extraConfig = {
+          inputs = {
+            cpu = { };
+            disk = {
+              ignore_fs = [
+                "tmpfs"
+                "devtmpfs"
+                "devfs"
+                "overlay"
+                "aufs"
+                "squashfs"
+              ];
+              ignore_mount_opts = [ "bind" ];
+            };
+            diskio = { };
+            mem = { };
+            net = { };
+            processes = { };
+            system = { };
+            systemd_units = { };
+          };
+          outputs.prometheus_client = {
+            listen = "[::]:9317";
+            metric_version = 2;
+            path = "/metrics";
+            tls_cert = "${spiffeDir}/svid.pem";
+            tls_key = "${spiffeDir}/svid_key.pem";
+            tls_allowed_cacerts = [ "${spiffeDir}/svid_bundle.pem" ];
+            tls_allowed_clients = map (id: "uri:${id}") cfg.allowedClientSPIFFEIDs;
+            tls_min_version = "TLS13";
+          };
+        };
       };
 
       systemd.services.spiffe-helper-telegraf = {

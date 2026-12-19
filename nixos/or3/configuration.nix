@@ -6,43 +6,6 @@
 }:
 let
   musicDir = "/var/lib/music";
-  spire = self.data.spire;
-  dns = self.data.dns;
-  useSpiffeMetrics = config.presets.spire.metricsClient.enable;
-  scrapeConfigs =
-    if useSpiffeMetrics then
-      map (host: {
-        job_name = "telegraf-${host}";
-        scheme = "https";
-        tls_config = {
-          ca_file = "/run/spiffe-victoriametrics/svid_bundle.pem";
-          cert_file = "/run/spiffe-victoriametrics/svid.pem";
-          key_file = "/run/spiffe-victoriametrics/svid_key.pem";
-          server_name = dns.${host}.fqdn;
-        };
-        static_configs = [
-          {
-            targets = [ "${if host == "or3" then "[::1]" else dns.${host}.fqdn}:9317" ];
-            labels.instance = host;
-          }
-        ];
-      }) spire.metricsHosts
-    else
-      [
-        {
-          job_name = "metrics";
-          scheme = "https";
-          static_configs = [
-            {
-              targets = [
-                "nl.rvf6.com"
-                "or2.rvf6.com"
-                "or3.rvf6.com"
-              ];
-            }
-          ];
-        }
-      ];
 in
 {
   presets.nogui.enable = true;
@@ -134,7 +97,22 @@ in
     enable = true;
     listenAddress = "[::1]:8428";
     extraOptions = [ "-enableTCP6" ];
-    prometheusConfig.scrape_configs = scrapeConfigs;
+    prometheusConfig.scrape_configs = map (host: {
+      job_name = "telegraf-${host}";
+      scheme = "https";
+      tls_config = {
+        ca_file = "/run/spiffe-victoriametrics/svid_bundle.pem";
+        cert_file = "/run/spiffe-victoriametrics/svid.pem";
+        key_file = "/run/spiffe-victoriametrics/svid_key.pem";
+        server_name = self.data.dns.${host}.fqdn;
+      };
+      static_configs = [
+        {
+          targets = [ "${if host == "or3" then "[::1]" else self.data.dns.${host}.fqdn}:9317" ];
+          labels.instance = host;
+        }
+      ];
+    }) self.data.spire.metricsHosts;
   };
 
   services.grafana = {
