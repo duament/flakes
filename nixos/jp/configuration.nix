@@ -1,4 +1,9 @@
-{ config, lib, ... }:
+{
+  config,
+  lib,
+  self,
+  ...
+}:
 let
   inherit (lib) mkForce;
 in
@@ -196,6 +201,13 @@ in
   presets.nginx = {
     enable = true;
     virtualHosts = {
+      # Expose the SPIRE federation bundle endpoint (loopback https_spiffe profile)
+      # over ACME TLS. nginx cannot verify the SPIRE SVID with Web PKI rules, so
+      # upstream verification is skipped on the loopback hop only.
+      "${self.data.spire.serverAddress}".locations.${self.data.spire.bundleEndpoint.path} = {
+        proxyPass = "https://${self.data.spire.bundleEndpoint.address}:${toString self.data.spire.bundleEndpoint.port}/";
+        extraConfig = "proxy_ssl_verify off;";
+      };
       "pocket-id.rvf6.com".locations."/".proxyPass =
         "http://unix:${config.services.pocket-id.settings.UNIX_SOCKET}:/";
       "rss.rvf6.com".locations."/".proxyPass = "http://unix:/run/miniflux/miniflux:/";

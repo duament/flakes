@@ -9,6 +9,13 @@ let
   workloadId = host: role: "spiffe://${trustDomain}/host/${host}/${role}";
   fqdn = host: dns.${host}.fqdn;
 
+  bundleEndpoint = {
+    address = "127.0.0.1";
+    port = 7910;
+    path = "/spire-bundle/";
+  };
+  trustBundleUrl = "https://${serverAddress}${bundleEndpoint.path}";
+
   # Hosts that enable presets.metrics by default (see modules/metrics.nix) and are covered by mTLS
   metricsHosts = [
     "nl"
@@ -46,6 +53,8 @@ in
     nodeId
     workloadId
     fqdn
+    bundleEndpoint
+    trustBundleUrl
     metricsHosts
     scraperHost
     workloadEntries

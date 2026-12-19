@@ -1,7 +1,6 @@
 {
   config,
   lib,
-  pkgs,
   self,
   ...
 }:
@@ -35,14 +34,14 @@ in
         enable = true;
         settings = {
           agent = {
+            rebootstrap_mode = "auto";
             trust_domain = self.data.spire.trustDomain;
             server_address = self.data.spire.serverAddress;
             server_port = self.data.spire.serverPort;
             socket_path = "/run/spire/agent/public/api.sock";
             join_token_file = config.sops.secrets."spire/join-token".path;
-            trust_bundle_path = pkgs.writeText "spire-bundle.pem" (
-              builtins.readFile ../../data/spire-bundle.pem
-            );
+            trust_bundle_url = self.data.spire.trustBundleUrl;
+            trust_bundle_format = "spiffe";
             workload_x509_svid_key_type = "ec-p384";
           };
           plugins = {

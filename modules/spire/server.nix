@@ -59,6 +59,11 @@ in
             organization = [ "rvf6" ];
             common_name = "SPIRE";
           };
+          federation.bundle_endpoint = {
+            address = spire.bundleEndpoint.address;
+            port = spire.bundleEndpoint.port;
+            profile.https_spiffe = { };
+          };
         };
         plugins = {
           DataStore.sql.plugin_data = {
