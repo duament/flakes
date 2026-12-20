@@ -1,12 +1,46 @@
 {
   config,
   lib,
+  self,
   ...
 }:
 let
-  inherit (lib) mkOption types concatStringsSep;
+  inherit (lib)
+    mkOption
+    types
+    concatStringsSep
+    concatMap
+    attrNames
+    listToAttrs
+    toLower
+    toHexString
+    ;
 
   nonCNMark = 2;
+
+  wg0 = self.data.wg0;
+
+  toLowerHex = n: toLower (toHexString n);
+
+  wgHosts = listToAttrs (
+    concatMap (
+      h:
+      let
+        net = wg0.networks.${h};
+        toEntries = prefix: p: [
+          {
+            name = "${net.ipv4Pre}${toString p.id}";
+            value = [ "${prefix}${h}.wg.internal" ];
+          }
+          {
+            name = "${net.ipv6Pre}${toLowerHex p.id}";
+            value = [ "${prefix}${h}.wg.internal" ];
+          }
+        ];
+      in
+      toEntries "" wg0.peers.${h} ++ concatMap (p: toEntries "${p}." wg0.peers.${p}) (net.outPeers or [ ])
+    ) (attrNames wg0.networks)
+  );
 in
 {
 
@@ -20,6 +54,8 @@ in
     router.wgEnabledIfs = [ "wg-*" ];
     router.wanEnabledIfs = [ "wg-*" ];
     router.dnsEnabledIfs = [ "wg-*" ];
+
+    networking.hosts = wgHosts;
 
     networking.nftables.tables."nixos-fw".content = ''
       set wg_enabled_ifs {
