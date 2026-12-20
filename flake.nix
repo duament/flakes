@@ -128,12 +128,12 @@
 
           sops = pkgs.sops.overrideAttrs (prev: {
             src = pkgs.fetchFromGitHub {
-              owner = "duament";
+              owner = "getsops";
               repo = "sops";
-              tag = "v3.13.3-tag";
-              hash = "sha256-zb4wOFqYwymziWXokW0zrE8G/xDqhSlGLmRsCXjTePI=";
+              rev = "0acf1154f793361270a3833435984457e333af73";
+              hash = "sha256-++ou/3BTqDMEm+kC1hEK7CsHH8Fn7tTCSboE/HYOmSc=";
             };
-            vendorHash = "sha256-Qkz/UzoNlEUWytY4fb9RCAnzEiX2Nz7nxzvRw0eP77M=";
+            vendorHash = "sha256-8TChY4NGp9q/IzA7QcNIerQ4t/TDIZLekHrTjvwVqjc=";
           });
           sopsWithPlugins = sops.withAgePlugins (p: with p; [ age-plugin-yubikey ]);
 

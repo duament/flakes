@@ -191,7 +191,7 @@ with lib;
         patches = (prev.patches or [ ]) ++ [
           ../sops-nix.patch
         ];
-        vendorHash = "sha256-IcJloTIvE20K/q9g4001jn9wwoNiJdD0fzIiDejG/jU=";
+        vendorHash = "sha256-TUidjTXyf+Twz3EPrEvWvpPXauBBeKNpOjZEA27wIng=";
       });
       age = {
         keyFile = "/persist/key.txt";
