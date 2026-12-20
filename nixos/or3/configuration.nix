@@ -6,6 +6,18 @@
 }:
 let
   musicDir = "/var/lib/music";
+
+  # Start of the current month (Asia/Taipei, UTC+8 without DST) as a Unix timestamp.
+  # MetricsQL allows arbitrary expressions after the `@` / comparison operator.
+  monthStartExpr = lib.strings.trim ''
+    (
+      (
+        floor((now() + timezone_offset("Asia/Taipei")) / 86400)
+        - (day_of_month(now() + timezone_offset("Asia/Taipei")) - 1)
+      ) * 86400
+      - timezone_offset("Asia/Taipei")
+    )
+  '';
 in
 {
   presets.nogui.enable = true;
@@ -142,6 +154,103 @@ in
     "telegram-bot-token:${config.sops.secrets."telegram-alerts-bot/token".path}"
     "telegram-chat-id:${config.sops.secrets."telegram-alerts-bot/chat-id".path}"
   ];
+
+  services.vmalert.instances."" = {
+    enable = true;
+    settings = {
+      "datasource.url" = "http://${config.services.victoriametrics.listenAddress}";
+      "notifier.url" = [
+        "http://[::1]:${toString config.services.prometheus.alertmanager.port}"
+      ];
+      "evaluationInterval" = "1m";
+      "httpListenAddr" = "[::1]:8880";
+      "enableTCP6" = true;
+    };
+    rules = {
+      groups = [
+        {
+          name = "hosts";
+          interval = "1m";
+          rules = [
+            {
+              alert = "HostDiskUsageHigh";
+              expr = ''max by (instance, device, fstype) (disk_used_percent{instance!="nl", fstype!~"erofs|efivarfs|tmpfs|devtmpfs|overlay|squashfs|ramfs"}) > 90'';
+              for = "5m";
+              labels.severity = "critical";
+              annotations = {
+                summary = "{{ $labels.instance }} disk {{ $labels.device }} usage exceeds 90%";
+                description = ''{{ $labels.instance }} device {{ $labels.device }} ({{ $labels.fstype }}) usage is {{ printf "%.2f" $value }}%.'';
+              };
+            }
+            {
+              alert = "NlDiskFreeLow";
+              expr = ''min by (instance, device, fstype) (disk_free{instance="nl", fstype!~"erofs|efivarfs|tmpfs|devtmpfs|overlay|squashfs|ramfs"}) < 20 * 1024 * 1024 * 1024'';
+              for = "5m";
+              labels.severity = "critical";
+              annotations = {
+                summary = "nl disk {{ $labels.device }} free space is below 20G";
+                description = "nl device {{ $labels.device }} ({{ $labels.fstype }}) has {{ $value | humanize1024 }}B free, below 20GiB.";
+              };
+            }
+            {
+              alert = "HostCpuUsageHigh";
+              expr = ''100 - cpu_usage_idle{cpu="cpu-total"} > 90'';
+              for = "5m";
+              labels.severity = "critical";
+              annotations = {
+                summary = "{{ $labels.instance }} CPU usage exceeds 90% for 5m";
+                description = ''{{ $labels.instance }} CPU usage has been above 90% for 5 minutes, current value is {{ printf "%.2f" $value }}%.'';
+              };
+            }
+            {
+              alert = "HostMonthlyTrafficHigh";
+              expr = ''
+                sum by (instance) (
+                  sum_over_time(
+                    (
+                      (
+                        increase(net_bytes_recv{interface=~"en.*"}[5m])
+                        + increase(net_bytes_sent{interface=~"en.*"}[5m])
+                      )
+                      if (
+                        timestamp(net_bytes_recv{interface=~"en.*"})
+                        >= ${monthStartExpr}
+                      )
+                    ) [31d:5m]
+                  )
+                ) > 400 * 1024 * 1024 * 1024
+              '';
+              labels.severity = "warning";
+              annotations = {
+                summary = "{{ $labels.instance }} primary NIC monthly traffic exceeds 400G";
+                description = "{{ $labels.instance }} primary NIC (en*) monthly upload + download traffic is {{ $value | humanize1024 }}B, exceeding 400GiB.";
+              };
+            }
+            {
+              alert = "HostSystemdServiceFailed";
+              expr = ''systemd_units_active_code{active="failed"} > 0'';
+              "for" = "5m";
+              labels.severity = "critical";
+              annotations = {
+                summary = "{{ $labels.instance }} systemd service {{ $labels.name }} has been failed for 5m";
+                description = "{{ $labels.instance }} systemd unit {{ $labels.name }} has been in failed state (load={{ $labels.load }}, sub={{ $labels.sub }}) for 5 minutes.";
+              };
+            }
+          ];
+        }
+      ];
+    };
+  };
+  systemd.services.vmalert = {
+    wants = [
+      "victoriametrics.service"
+      "alertmanager.service"
+    ];
+    after = [
+      "victoriametrics.service"
+      "alertmanager.service"
+    ];
+  };
 
   services.grafana = {
     enable = true;
