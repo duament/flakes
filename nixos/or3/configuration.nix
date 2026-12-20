@@ -25,6 +25,8 @@ in
     mastodon.owner = "mastodon";
     "vouch-music/jwt" = { };
     "vouch-music/client" = { };
+    "telegram-alerts-bot/token" = { };
+    "telegram-alerts-bot/chat-id" = { };
   };
 
   boot.loader.systemd-boot.enable = true;
@@ -117,6 +119,29 @@ in
       ];
     }) self.data.spire.metricsHosts;
   };
+
+  services.prometheus.alertmanager = {
+    enable = true;
+    listenAddress = "[::1]";
+    configuration = {
+      route.receiver = "telegram";
+      receivers = [
+        {
+          name = "telegram";
+          telegram_configs = [
+            {
+              bot_token_file = "$CREDENTIALS_DIRECTORY/telegram-bot-token";
+              chat_id_file = "$CREDENTIALS_DIRECTORY/telegram-chat-id";
+            }
+          ];
+        }
+      ];
+    };
+  };
+  systemd.services.alertmanager.serviceConfig.LoadCredential = [
+    "telegram-bot-token:${config.sops.secrets."telegram-alerts-bot/token".path}"
+    "telegram-chat-id:${config.sops.secrets."telegram-alerts-bot/chat-id".path}"
+  ];
 
   services.grafana = {
     enable = true;
