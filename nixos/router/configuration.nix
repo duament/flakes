@@ -354,6 +354,7 @@ in
   };
   systemd.services.victorialogs.postStart = mkForce "";
   systemd.services.victorialogs.serviceConfig = {
+    Type = "exec";
     PrivateNetwork = true;
     RuntimeDirectoryMode = mkForce "0750";
     UMask = "0006";
@@ -379,6 +380,7 @@ in
   systemd.services.victoriametrics = {
     postStart = mkForce "";
     serviceConfig = {
+      Type = "exec";
       RuntimeDirectoryMode = mkForce "0750";
       UMask = "0006";
     };
