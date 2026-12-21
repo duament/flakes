@@ -51,7 +51,7 @@
     wantedBy = [ "multi-user.target" ];
   };
 
-  home-manager.users.rvfg = {
+  home-manager.users.rvfg = { config, ... }: {
 
     imports = [
       self.nixosModules.myHomeModules
@@ -62,6 +62,10 @@
     presets.python.enable = true;
 
     programs.cargo.enable = true;
+    programs.go = {
+      enable = true;
+      env.GOPATH = "${config.xdg.dataHome}/go";
+    };
 
     home.packages = with pkgs; [
       # keep-sorted start
