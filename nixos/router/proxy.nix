@@ -390,6 +390,20 @@ in
             }
             {
               rule_set = "ef";
+              source_ip_cidr = [
+                # v1-lan
+                "10.8.0.1/24"
+                "fdd0::1/64"
+                # xfrm0
+                "10.6.9.1/24"
+                "fdda::1/120"
+                # wg-router
+                "10.6.14.8/24"
+                "fd66:e::8/120"
+                # ov0
+                "10.6.2.1/24"
+                "fddb::1/64"
+              ];
               outbound = "work";
             }
             { action = "resolve"; }
