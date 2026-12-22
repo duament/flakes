@@ -181,10 +181,7 @@ in
         route.rules = [
           { action = "resolve"; }
           {
-            ip_cidr = [
-              "127.0.0.1/8"
-              "::1/128"
-            ];
+            ip_is_private = true;
             action = "reject";
           }
           { outbound = "direct"; }
