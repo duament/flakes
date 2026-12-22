@@ -76,10 +76,10 @@ in
       iifname @wan_enabled_ifs tcp dport { ${
         concatMapStringsSep ", " (port: toString port) servicePorts
       } } accept
+      meta mark ${toString tproxyMark} accept
     '';
     extraReversePathFilterRules = ''
-      ip daddr ${fakeIPv4} accept
-      ip6 daddr ${fakeIPv6} accept
+      meta mark ${toString tproxyMark} accept
     '';
   };
 
@@ -90,6 +90,7 @@ in
         type filter hook prerouting priority mangle;
         ip daddr ${fakeIPv4} jump do_tproxy
         ip6 daddr ${fakeIPv6} jump do_tproxy
+        iifname { v1-lan, xfrm0, wg-router, ov0 } ip daddr { 10.9.0.0/16, 10.12.0.0/16, 172.16.0.0/12 } jump do_tproxy
       }
       chain do_tproxy {
         meta l4proto tcp tproxy to :${toString tproxyPort} meta mark set ${toString tproxyMark} accept
