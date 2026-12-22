@@ -65,6 +65,7 @@ in
     "tuic/tls_key" = { };
     "tuic/ech_key" = { };
     shadowsocks = { };
+    ef-json.mode = "0444";
   };
 
   networking.firewall = {
@@ -317,73 +318,76 @@ in
           server_port = proxyPort;
         }
       ) self.data.swanctl-gfw);
-      route.default_domain_resolver = "local";
-      route.rules =
-        let
-          rejectLocalhost = {
-            ip_cidr = [
-              "127.0.0.1/8"
-              "::1/128"
-            ];
-            action = "reject";
-          };
-        in
-        [
+      route = {
+        default_domain_resolver = "local";
+        rule_set = [
           {
-            inbound = "dns";
-            action = "hijack-dns";
+            tag = "ef";
+            type = "local";
+            format = "source";
+            path = config.sops.secrets.ef-json.path;
           }
-          {
-            ip_cidr = [ "::1/128" ];
-            network = "udp";
-            port = 11111;
-            outbound = "direct";
-          }
-          # cn-in start
-          {
-            inbound = "cn-in";
-            action = "resolve";
-          }
-          rejectLocalhost
-          {
-            inbound = "cn-in";
-            domain_suffix = [
-              "googleapis.com"
-            ];
-            outbound = "direct";
-          }
-          {
-            inbound = "cn-in";
-            outbound = "cn";
-          }
-          # cn-in end
-          {
-            domain_suffix = downloadDomains;
-            outbound = "download";
-          }
-          {
-            domain_suffix = msDomains;
-            outbound = "ms";
-          }
-          {
-            domain_suffix = EUDomains;
-            outbound = "eu";
-          }
-          {
-            domain_suffix = [
-              self.data.ef
-            ];
-            ip_cidr = [
-              "10.9.0.0/16"
-              "10.12.0.0/16"
-              "172.16.0.0/12"
-            ];
-            outbound = "work";
-          }
-          { action = "resolve"; }
-          rejectLocalhost
-          { outbound = "direct"; }
         ];
+        rules =
+          let
+            rejectLocalhost = {
+              ip_cidr = [
+                "127.0.0.1/8"
+                "::1/128"
+              ];
+              action = "reject";
+            };
+          in
+          [
+            {
+              inbound = "dns";
+              action = "hijack-dns";
+            }
+            {
+              ip_cidr = [ "::1/128" ];
+              network = "udp";
+              port = 11111;
+              outbound = "direct";
+            }
+            # cn-in start
+            {
+              inbound = "cn-in";
+              action = "resolve";
+            }
+            rejectLocalhost
+            {
+              inbound = "cn-in";
+              domain_suffix = [
+                "googleapis.com"
+              ];
+              outbound = "direct";
+            }
+            {
+              inbound = "cn-in";
+              outbound = "cn";
+            }
+            # cn-in end
+            {
+              domain_suffix = downloadDomains;
+              outbound = "download";
+            }
+            {
+              domain_suffix = msDomains;
+              outbound = "ms";
+            }
+            {
+              domain_suffix = EUDomains;
+              outbound = "eu";
+            }
+            {
+              rule_set = "ef";
+              outbound = "work";
+            }
+            { action = "resolve"; }
+            rejectLocalhost
+            { outbound = "direct"; }
+          ];
+      };
       experimental = {
         cache_file = {
           enabled = true;
