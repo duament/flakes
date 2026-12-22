@@ -11,6 +11,4 @@ rec {
   ublockOriginSettings = import ./ublock-origin-settings.nix;
   wg0 = import ./wg0.nix;
   swanctl-gfw = import ./swanctl-gfw.nix { inherit dns; };
-
-  ef = "enfla" + "me.cn";
 }

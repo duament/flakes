@@ -1,13 +1,12 @@
 {
   config,
   lib,
-  pkgs,
   self,
   ...
 }:
 let
 
-  inherit (lib) mkForce concatStringsSep concatMapStringsSep;
+  inherit (lib) concatStringsSep concatMapStringsSep;
 
   fakeIPv4 = "198.18.0.0/15";
   fakeIPv6 = "fc80:ffff::/64";
@@ -408,36 +407,6 @@ in
     settings.server_port = ssPort;
     passwordFile = config.sops.secrets.shadowsocks.path;
     openFirewall = true;
-  };
-
-  # TODO
-  presets.nginx.virtualHosts."wpad.rvf6.com".locations."= /wpad.dat" = {
-    extraConfig = "add_header Content-Type application/x-ns-proxy-autoconfig;";
-    alias = pkgs.writeText "wpad.dat" ''
-      function FindProxyForURL(url, host) {
-        let ipv4_regex = /^(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]\d|\d)(?:\.(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]\d|\d)){3}$/gm;
-        if (
-          host.endsWith('byr.pt')
-          || host.endsWith('reddit.com')
-          || host === 'prod-ingress.ingress.com'
-          || host.endsWith('${self.data.ef}')
-        ) {
-          return 'PROXY 10.6.0.8:${toString httpPort}';
-        } else if (ipv4_regex.test(host) && (
-          isInNet(host, '10.9.0.0', '255.255.0.0')
-          || isInNet(host, '10.12.0.0', '255.255.0.0')
-          || isInNet(host, '172.16.0.0', '255.240.0.0')
-        )) {
-          return 'PROXY 10.6.0.8:${toString httpPort}';
-        } else {
-          return 'DIRECT';
-        }
-      }
-    '';
-  };
-  services.nginx.virtualHosts."wpad.rvf6.com" = {
-    addSSL = true;
-    forceSSL = mkForce false;
   };
 
 }
