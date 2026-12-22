@@ -28,11 +28,6 @@ in
     "vouch-fava/client" = { };
     sim-pin = { };
     tg-bot-token = { };
-    "tuic/uuid" = { };
-    "tuic/password" = { };
-    "tuic/tls_cert" = { };
-    "tuic/tls_key" = { };
-    "tuic/ech_key" = { };
   };
 
   boot.loader.generationsDir.copyKernels = true;
@@ -45,18 +40,12 @@ in
 
   networking.hostName = "t430";
   networking.firewall = {
-    allowedUDPPorts = [
-      11113
-    ];
     checkReversePath = "loose";
     extraInputRules = ''
       iifname { wg-*, internet } meta l4proto { tcp, udp } th dport 53 accept
       ip saddr { 10.6.0.0/16, ${self.data.tailscale.ipv4} } meta l4proto { tcp, udp } th dport 53 accept
       ip6 saddr { 2606:4700:110:8395::/120, ${self.data.tailscale.ipv6} } meta l4proto { tcp, udp } th dport 53 accept
       iifname internet udp dport 67 accept
-      iifname { wg-*, internet } tcp dport 8000 accept
-      ip saddr { 10.6.0.0/16, ${self.data.tailscale.ipv4} } tcp dport 8000 accept
-      ip6 saddr { 2606:4700:110:8395::/120, ${self.data.tailscale.ipv6} } tcp dport 8000 accept
     '';
     extraForwardRules = ''
       iifname { wg-*, internet } accept
@@ -108,51 +97,6 @@ in
     table = 20;
   };
   presets.wireguard.keepAlive.interfaces = [ "warp" ];
-
-  systemd.services.sing-box.serviceConfig.LoadCredential = [
-    "uuid:${config.sops.secrets."tuic/uuid".path}"
-    "password:${config.sops.secrets."tuic/password".path}"
-    "tls_cert:${config.sops.secrets."tuic/tls_cert".path}"
-    "tls_key:${config.sops.secrets."tuic/tls_key".path}"
-    "ech_key:${config.sops.secrets."tuic/ech_key".path}"
-  ];
-  presets.sing-box = {
-    enable = true;
-    settings = {
-      inbounds = [
-        {
-          type = "http";
-          listen = "::";
-          listen_port = 8000;
-        }
-      ];
-      outbounds = [
-        {
-          type = "direct";
-          tag = "direct";
-        }
-        {
-          type = "socks";
-          tag = "work";
-          server = "work.rvf6.com";
-          server_port = 1080;
-        }
-      ];
-      route.rules = [
-        {
-          domain_suffix = [
-            self.data.ef
-          ];
-          ip_cidr = [
-            "10.9.0.0/16"
-            "10.12.0.0/16"
-            "172.16.0.0/12"
-          ];
-          outbound = "work";
-        }
-      ];
-    };
-  };
 
   presets.swanctl = {
     enable = false;
