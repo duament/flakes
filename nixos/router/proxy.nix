@@ -1,6 +1,7 @@
 {
   config,
   lib,
+  pkgs,
   self,
   ...
 }:
@@ -136,6 +137,12 @@ in
 
   presets.adguardhome.extraUpstream = ''
     [/${concatStringsSep "/" fakeDNSDomains}/][::1]:2053
+  '';
+  systemd.services.adguardhome.preStart = lib.mkOrder 1500 ''
+    DOMAINS="$(cat ${config.sops.secrets.ef-json.path} | ${lib.getExe pkgs.jq} -r '.rules[0].domain_suffix | join("/")')"
+    if [[ -n "$DOMAINS" ]]; then
+      echo "[/$DOMAINS/][::1]:2053" >> $STATE_DIRECTORY/upstream
+    fi
   '';
 
   systemd.services.sing-box.serviceConfig.LoadCredential = [
