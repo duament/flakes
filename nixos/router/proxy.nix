@@ -261,15 +261,31 @@ in
         }
         {
           type = "socks";
-          tag = "work";
+          tag = "work-socks";
           server = "work.rvf6.com";
           server_port = 1080;
+        }
+        {
+          type = "http";
+          tag = "work-lan";
+          server = "10.8.3.110";
+          server_port = 8000;
         }
         {
           type = "http";
           tag = "gre-jp3";
           server = "jp3.gre.internal";
           server_port = 8000;
+        }
+        {
+          type = "selector";
+          tag = "work";
+          outbounds = [
+            "work-socks"
+            "work-lan"
+          ];
+          default = "work-socks";
+          interrupt_exist_connections = true;
         }
         {
           type = "selector";
