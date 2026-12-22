@@ -26,9 +26,6 @@ in
     cloudflare = { };
     "vouch-fava/jwt" = { };
     "vouch-fava/client" = { };
-    "vouch-luci/jwt" = { };
-    "vouch-luci/client" = { };
-    luci-nginx-add-auth.owner = config.services.nginx.user;
     sim-pin = { };
     tg-bot-token = { };
     "tuic/uuid" = { };
@@ -237,16 +234,6 @@ in
       jwtSecretFile = config.sops.secrets."vouch-fava/jwt".path;
       clientSecretFile = config.sops.secrets."vouch-fava/client".path;
     };
-
-    luci = {
-      settings.vouch.port = 2002;
-      jwtSecretFile = config.sops.secrets."vouch-luci/jwt".path;
-      clientSecretFile = config.sops.secrets."vouch-luci/client".path;
-      authLocations = [
-        "/"
-        "= /cgi-bin/luci/"
-      ];
-    };
   };
 
   presets.nginx = {
@@ -254,34 +241,6 @@ in
     useACMEHost = "rvf6.com";
     virtualHosts = {
       "fava.rvf6.com".locations."/".proxyPass = "http://[::1]:5000";
-      "luci.rvf6.com" =
-        let
-          cert = pkgs.writeText "luci-cert" ''
-            -----BEGIN CERTIFICATE-----
-            MIIB/DCCAaGgAwIBAgIQH4+jZYxJ7lpaGsEr6XC9ADAKBggqhkjOPQQDAjBfMQsw
-            CQYDVQQGEwJaWjESMBAGA1UECAwJU29tZXdoZXJlMRAwDgYDVQQHDAdVbmtub3du
-            MRgwFgYDVQQKDA9PcGVuV3J0NzA5Nzg1NzUxEDAOBgNVBAMMB09wZW5XcnQwIhgP
-            MjAyMzA0MjYyMDI4MTZaGA8yMDI1MDQyNjIwMjgxNlowXzELMAkGA1UEBhMCWlox
-            EjAQBgNVBAgMCVNvbWV3aGVyZTEQMA4GA1UEBwwHVW5rbm93bjEYMBYGA1UECgwP
-            T3BlbldydDcwOTc4NTc1MRAwDgYDVQQDDAdPcGVuV3J0MFkwEwYHKoZIzj0CAQYI
-            KoZIzj0DAQcDQgAE5VL2ordJudf99KmQKYpEHBXUDwQuAsByT8ewBnN5ESlmnABI
-            abNb0Z1clNty0CM6GjLD9eGmdIMxA70Ct2f9xKM7MDkwEgYDVR0RBAswCYIHT3Bl
-            bldydDAOBgNVHQ8BAf8EBAMCBeAwEwYDVR0lBAwwCgYIKwYBBQUHAwEwCgYIKoZI
-            zj0EAwIDSQAwRgIhAKq6so7IrZSLu237t0vuB3xEDWpMxSPRnWvIFWgB+sbRAiEA
-            4VO+gwl3UrNuUpXAd0Wj8j5H+emsEqL8Glu7M9fxpow=
-            -----END CERTIFICATE-----
-          '';
-        in
-        {
-          extraConfig = "proxy_ssl_trusted_certificate ${cert};";
-          locations = {
-            "= /cgi-bin/luci/" = {
-              proxyPass = "https://10.6.0.1";
-              extraConfig = "include ${config.sops.secrets.luci-nginx-add-auth.path};";
-            };
-            "/".proxyPass = "https://10.6.0.1";
-          };
-        };
     };
   };
 
