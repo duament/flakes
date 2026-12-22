@@ -336,10 +336,12 @@ in
         ];
         rules =
           let
-            rejectLocalhost = {
+            rejectPrivate = {
+              ip_is_private = true;
               ip_cidr = [
-                "127.0.0.1/8"
-                "::1/128"
+                "100.64.0.0/10"
+                fakeIPv4
+                fakeIPv6
               ];
               action = "reject";
             };
@@ -359,8 +361,9 @@ in
             {
               inbound = "cn-in";
               action = "resolve";
+              server = "cn";
             }
-            rejectLocalhost
+            (rejectPrivate // { inbound = "cn-in"; })
             {
               inbound = "cn-in";
               domain_suffix = [
@@ -390,7 +393,14 @@ in
               outbound = "work";
             }
             { action = "resolve"; }
-            rejectLocalhost
+            {
+              ip_cidr = [
+                "10.8.0.1/32"
+                "fdd0::1/128"
+              ];
+              outbound = "direct";
+            }
+            rejectPrivate
             { outbound = "direct"; }
           ];
       };
