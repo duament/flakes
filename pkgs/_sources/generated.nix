@@ -88,18 +88,6 @@
       sha256 = "sha256-iy+yISPcOD/2lTyJUb1eI3wufLku1mKfVDm0+Dy8OKk=";
     };
   };
-  transmission-client = {
-    pname = "transmission-client";
-    version = "a89c39bf8a5c8786becbd65d54e9f45f296a3b5a";
-    src = fetchFromGitHub {
-      owner = "zj9495";
-      repo = "transmission-client";
-      rev = "a89c39bf8a5c8786becbd65d54e9f45f296a3b5a";
-      fetchSubmodules = false;
-      sha256 = "sha256-paqfvc4NaT5fX7/P/HxA92C46WLqTaAegX9GiqaJK0s=";
-    };
-    date = "2023-02-15";
-  };
   transmission-web-control = {
     pname = "transmission-web-control";
     version = "054e2edf7ee1ec859cec3ee5661a550481321a27";

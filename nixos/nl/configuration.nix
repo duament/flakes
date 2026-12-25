@@ -144,7 +144,6 @@ in
       "/tnu/"
       "/flood/"
       "/twc/"
-      "/tc/"
       "/og/"
       "/rpc"
       "/transmission/rpc"
@@ -190,7 +189,6 @@ in
           "/tnu/".alias = "${pkgs.transmission-next-ui}/share/transmission-next-ui/";
           "/flood/".alias = "${pkgs.flood-for-transmission}/share/flood-for-transmission/";
           "/twc/".alias = "${pkgs.transmission-web-control}/share/transmission-web-control/";
-          "/tc/".alias = "${pkgs.transmission-client}/share/transmission-client/";
           "/og/".proxyPass = "http://[::1]:9091/transmission/web/";
           "/rpc".proxyPass = "http://[::1]:9091/transmission/rpc";
           "/transmission/rpc".proxyPass = "http://[::1]:9091/transmission/rpc";

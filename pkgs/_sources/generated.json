@@ -147,27 +147,6 @@
         },
         "version": "v2.15.3"
     },
-    "transmission-client": {
-        "cargoLock": null,
-        "date": "2023-02-15",
-        "extract": null,
-        "name": "transmission-client",
-        "passthru": null,
-        "pinned": false,
-        "src": {
-            "deepClone": false,
-            "fetchSubmodules": false,
-            "leaveDotGit": false,
-            "name": null,
-            "owner": "zj9495",
-            "repo": "transmission-client",
-            "rev": "a89c39bf8a5c8786becbd65d54e9f45f296a3b5a",
-            "sha256": "sha256-paqfvc4NaT5fX7/P/HxA92C46WLqTaAegX9GiqaJK0s=",
-            "sparseCheckout": [],
-            "type": "github"
-        },
-        "version": "a89c39bf8a5c8786becbd65d54e9f45f296a3b5a"
-    },
     "transmission-web-control": {
         "cargoLock": null,
         "date": "2025-06-01",

@@ -21,10 +21,6 @@ fetch.github = "Naereen/Nginx-Fancyindex-Theme"
 src.git = "https://github.com/ronggang/transmission-web-control"
 fetch.github = "ronggang/transmission-web-control"
 
-[transmission-client]
-src.git = "https://github.com/zj9495/transmission-client"
-fetch.github = "zj9495/transmission-client"
-
 [Fluent-solid-pink]
 src.git = "https://github.com/vinceliuice/Fluent-kde"
 fetch.github = "vinceliuice/Fluent-kde"
