@@ -166,7 +166,6 @@ in
               dav_ext_methods PROPFIND OPTIONS;
             '';
           };
-          locations."= /.autoindex".return = "301 /.autoindex/";
           locations."/.autoindex/" = {
             alias = "${root}/";
             index = "__autoindex_disabled__";
