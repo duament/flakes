@@ -29,13 +29,13 @@
       keepassxc
       libreoffice
       openssl
+      ouch
       papirus-icon-theme
       pciutils
       pdftk
       poppler-utils
       telegram-desktop
       thunderbird
-      unar
       usbutils
       wineWow64Packages.unstableFull
       wl-clipboard
