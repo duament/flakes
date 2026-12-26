@@ -82,7 +82,7 @@ in
     };
 
     systemd.tmpfiles.rules = [
-      "d /run/dns 777 - - -"
+      "d /run/dns 755 - - -"
     ];
 
     systemd.services.reload-dns.serviceConfig = {
