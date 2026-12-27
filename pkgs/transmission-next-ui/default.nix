@@ -10,12 +10,12 @@
 }:
 stdenv.mkDerivation (finalAttrs: {
   pname = "transmission-next-ui";
-  version = "0.3.5";
+  version = "0.3.6";
   src = fetchFromGitHub {
     owner = "hisproc";
     repo = "transmission-next-ui";
     rev = "v${finalAttrs.version}";
-    hash = "sha256-PPX8AqWlN+ni68I2Ltp5NewLhEZh/ucHkuq8y2oU05c=";
+    hash = "sha256-z77zB1BkWQ2ephZagf1Aw2caU7+G7voB2H+vi3fSsOM=";
   };
 
   patches = [

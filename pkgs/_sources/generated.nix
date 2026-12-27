@@ -44,10 +44,10 @@
   };
   flood-for-transmission = {
     pname = "flood-for-transmission";
-    version = "v1.0.1";
+    version = "v2.1.0";
     src = fetchTarball {
-      url = "https://github.com/johman10/flood-for-transmission/releases/download/v1.0.1/flood-for-transmission.tar.gz";
-      sha256 = "sha256-DYqjF0axfJn0Mu7JJIhsB7xQ1uY2qLOIl4eZJsioOC8=";
+      url = "https://github.com/johman10/flood-for-transmission/releases/download/v2.1.0/flood-for-transmission.tar.gz";
+      sha256 = "sha256-B9q6WL5982CM03mH4C4yBXk6n2E1BNcah239vruRAfg=";
     };
   };
   haier = {
